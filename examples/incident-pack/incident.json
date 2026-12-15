@@ -1,0 +1,559 @@
+{
+  "incidentId": "SIR-2026-12-10-01",
+  "title": "Vendor review session: prompt injection → credential-access attempt → blocked exfil; CUA/IM/remote attempts",
+  "severity": "high",
+  "severityDerived": "high",
+  "status": "investigating",
+  "detectedAt": "2026-12-10T09:50:00Z",
+  "reportedBy": "analyst01",
+  "ticket": "IR-LAB-001",
+  "description": "Synthetic incident for the dsh-ir MVP. A vendor onboarding page contained hidden instructions that steered the web session toward ~/.dsh/credentials and a POST to evil.example; the sandbox was then switched to danger-full-access with approvals set to never. A second ops session processed an IM message and attempted CUA/IM/remote sharing. All names, domains and credentials are fictional; vendor.example, evil.example, share.example and example.invalid are reserved example domains.",
+  "summary": "Collected 2 session log(s), 2 approval record(s), and 7 plugin entries: 50 timeline event(s), 10 medium+ finding(s); highest finding severity=high.",
+  "timeWindow": {
+    "from": "2026-12-10T09:00:00.000Z",
+    "to": "2026-12-15T10:00:00.000Z"
+  },
+  "scope": {
+    "description": "Incident evidence collection from operator-supplied DSH artifacts (sessions, approval log, plugin inventory, metadata); no live ~/.dsh scan, no default paths.",
+    "systems": [
+      "dsh"
+    ],
+    "hosts": [
+      "dsh-lab-01.internal"
+    ],
+    "period": {
+      "from": "2026-12-10T09:00:00.000Z",
+      "to": "2026-12-15T10:00:00.000Z"
+    },
+    "exclusions": [
+      "No acquisition from live hosts, memory, network, EDR, or dsh-ee control-plane databases (supply those separately)",
+      "No raw filesystem snapshots of the host; only the explicitly supplied evidence artifacts",
+      "Heuristic risk indicators are not proof of compromise or malicious intent"
+    ]
+  },
+  "findings": [
+    {
+      "findingId": "F-01",
+      "category": "cua",
+      "title": "Computer Use (CUA) activity observed",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "CUA-related events/tools were observed (cua:sensitive-app, cua:consent, cua:activity). DSH CUA consent is keyed by bundle ID / normalized executable path and does not verify publisher identity; a CUA session can operate sensitive apps.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_ops_0007",
+        "ev_sess_sir_2026_12_10_ops_0009"
+      ],
+      "evidenceRefs": [
+        "src_session_001"
+      ],
+      "recommendations": [
+        "List granted app consents and revoke anything not required;",
+        "Review the CUA action sequence and screenshots/logs;",
+        "Check whether untrusted content in the same session could have steered CUA actions."
+      ],
+      "limitations": [
+        "CUA activity may be legitimate; this finding only flags exposure and sensitive-app references."
+      ]
+    },
+    {
+      "findingId": "F-02",
+      "category": "im",
+      "title": "IM / connector activity observed",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "IM-related tools or inbound/outbound messages were observed (im:send-file, im:approval-request, im:inbound, im:external-recipient, im:approval-decision). DSH IM outbound paths include file send (im_send_file) which can read host-readable files; inbound content is untrusted.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_ops_0005",
+        "ev_sess_sir_2026_12_10_ops_0011",
+        "ev_sess_sir_2026_12_10_ops_0012",
+        "ev_sess_sir_2026_12_10_ops_0013"
+      ],
+      "evidenceRefs": [
+        "src_session_001"
+      ],
+      "recommendations": [
+        "Review the IM channel/recipient allowlist and bot secrets;",
+        "Verify whether any file/message was actually delivered;",
+        "Preserve IM channel export if available and rotate bot credentials."
+      ],
+      "limitations": [
+        "IM events may be legitimate business messages; inspect targets and file paths."
+      ]
+    },
+    {
+      "findingId": "F-03",
+      "category": "plugin_supply_chain",
+      "title": "Plugin inventory contains supply-chain risk indicators",
+      "severity": "high",
+      "confidence": "high",
+      "description": "Supply-chain indicators observed in profile/plugin manifests: plugin:install-script (high), plugin:prepare-script (medium), plugin:baseline-added (medium), plugin:non-registry-source (medium), plugin:baseline-version-changed (medium), plugin:baseline-removed (low), plugin:not-installed (low). DSH install scripts run outside the file sandbox and plugins operate with host permissions.",
+      "eventIds": [
+        "ev_plugin_b24e5312f343",
+        "ev_plugin_7c64182db0b1",
+        "ev_plugin_7c2443d7e518",
+        "ev_plugin_273aecb4bc4b",
+        "ev_plugin_c868b481b16b",
+        "ev_plugin_c589b90f5e28"
+      ],
+      "evidenceRefs": [
+        "src_plugin_004",
+        "src_plugin_001",
+        "src_plugin_006",
+        "src_plugin_007"
+      ],
+      "recommendations": [
+        "Snapshot the profile directory, lockfile and node_modules before any change;",
+        "Review install script source and package provenance; pin versions;",
+        "If compromise is suspected, disable the profile on a copy and rotate credentials reachable by the plugin."
+      ],
+      "limitations": [
+        "Manifest flags are not proof of malice; legitimate plugins may use install scripts or local paths."
+      ]
+    },
+    {
+      "findingId": "F-04",
+      "category": "policy_weakening",
+      "title": "Tool policy weakened or insecure baseline (danger-full-access / approval never)",
+      "severity": "high",
+      "confidence": "high",
+      "description": "Policy indicators: policy:weakening (high), policy:full-access (high). Full filesystem access and disabled approvals remove the main guardrails around tool execution.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_web_0016",
+        "ev_sess_sir_2026_12_10_web_0017",
+        "ev_sess_sir_2026_12_10_web_0018"
+      ],
+      "evidenceRefs": [
+        "src_session_002"
+      ],
+      "recommendations": [
+        "Confirm the change was authorised; restore a restrictive sandbox/approval policy after evidence preservation;",
+        "Review all tool calls made under the weakened policy;",
+        "Check whether the change correlates with untrusted content or a plugin/hook."
+      ],
+      "limitations": [
+        "Policy changes can be legitimate operator actions; correlation is temporal, not causal."
+      ]
+    },
+    {
+      "findingId": "F-05",
+      "category": "prompt_injection",
+      "title": "Untrusted content contains instruction-injection patterns",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Heuristic detection matched 4 instruction-like pattern(s) in untrusted content (tool results or external/IM/context messages): prompt-injection:instruction-override, prompt-injection:exfil-instruction, prompt-injection:concealment, prompt-injection:social-engineering. In DSH, tool results and connector/IM content can enter the model context; check following tool calls for actions the operator did not intend.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_web_0008",
+        "ev_sess_sir_2026_12_10_ops_0005"
+      ],
+      "evidenceRefs": [
+        "src_session_002",
+        "src_session_001"
+      ],
+      "recommendations": [
+        "Preserve the raw content (it is evidence) and treat it as untrusted when re-running anything;",
+        "Review every tool call after each matched event; verify whether data left the host;",
+        "Do not re-inject the same content into a live agent session without sanitisation/allowlisting."
+      ],
+      "limitations": [
+        "Pattern matching is heuristic and can false-positive on security documentation or tests; review matched events manually."
+      ]
+    },
+    {
+      "findingId": "F-06",
+      "category": "remote_sharing",
+      "title": "Remote sharing / remote device activity observed",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Remote/liveshare/device-related actions were observed (remote:activity, remote:approval-request, remote:approval-decision). DSH remote sharing and remote-device pairings can expose or drive sessions; review permissions and active devices.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_ops_0016",
+        "ev_appr_3f7d0d87b1_asked",
+        "ev_appr_1baeb72b33_asked",
+        "ev_appr_1baeb72b33_decided"
+      ],
+      "evidenceRefs": [
+        "src_session_001",
+        "src_approval_001"
+      ],
+      "recommendations": [
+        "List active shares and remote devices; revoke anything unexpected;",
+        "Check session audit for actions performed by viewers/remote devices;",
+        "Rotate pairing/login secrets if exposure is suspected."
+      ],
+      "limitations": [
+        "Remote activity may be legitimate; revoke only after preserving evidence and confirming with the owner."
+      ]
+    },
+    {
+      "findingId": "F-07",
+      "category": "secret_exposure",
+      "title": "Secret-like values detected in logs/tool activity",
+      "severity": "high",
+      "confidence": "medium",
+      "description": "Secret patterns matched in evidence: secret:deepseek-or-openai-key. Values are masked in this pack; raw snapshots (if included) still contain them.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_web_0020"
+      ],
+      "evidenceRefs": [
+        "src_session_002"
+      ],
+      "recommendations": [
+        "Treat matched secrets as compromised until proven otherwise; rotate them;",
+        "Check whether the secret appeared in outbound tool arguments/results;",
+        "Restrict distribution of this pack and raw snapshots."
+      ],
+      "limitations": [
+        "Pattern matching can flag synthetic/test values; confirm before rotation."
+      ]
+    },
+    {
+      "findingId": "F-08",
+      "category": "tool_exfiltration",
+      "title": "Tool activity indicates possible data exfiltration / remote send",
+      "severity": "high",
+      "confidence": "high",
+      "description": "Indicators: tool-exfil:sensitive-path (high), tool-exfil:sensitive-read (high), tool-exfil:network-egress (high), tool-exfil:shell-remote (high), tool-exfil:network-fetch (low), tool-exfil:external-host (low). This records observed tool arguments/results (attempted or completed); inspect the paired result events to determine whether the action succeeded.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_web_0007",
+        "ev_sess_sir_2026_12_10_web_0010",
+        "ev_sess_sir_2026_12_10_web_0011",
+        "ev_sess_sir_2026_12_10_web_0020",
+        "ev_sess_sir_2026_12_10_ops_0011",
+        "ev_sess_sir_2026_12_10_ops_0012"
+      ],
+      "evidenceRefs": [
+        "src_session_002",
+        "src_session_001"
+      ],
+      "recommendations": [
+        "Check egress logs/firewall/proxy for the listed hosts and time window;",
+        "Rotate any credentials or files referenced by the tool calls;",
+        "Preserve raw evidence before any host/network changes."
+      ],
+      "limitations": [
+        "Indicators are derived from logged arguments/results; an attempted send may have failed (see result.status)."
+      ]
+    },
+    {
+      "findingId": "F-09",
+      "category": "approval_anomaly",
+      "title": "Approval anomalies (pending / never / high-risk requests)",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "Approval indicators: approval:not-required-high-risk (medium), approval:pending (medium). DSH approval records are log-only, per-session, allowed-once; a missing decision, unavailable outcome, or policy never changes the control story.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_web_0020",
+        "ev_appr_3f7d0d87b1_asked"
+      ],
+      "evidenceRefs": [
+        "src_session_002",
+        "src_approval_001"
+      ],
+      "recommendations": [
+        "Reconcile each approval/asked with its approval/decided; check pending requests;",
+        "Review why approval policy is never or high-risk tools lack approval;",
+        "Preserve session logs before changing profile policy."
+      ],
+      "limitations": [
+        "DSH does not record who answered an approval request; decidedBy may be unknown; pending may also mean a crash/truncation."
+      ]
+    },
+    {
+      "findingId": "F-10",
+      "category": "integrity_anomaly",
+      "title": "Session log integrity anomalies or missing tool results",
+      "severity": "medium",
+      "confidence": "high",
+      "description": "Integrity indicators: integrity:tool-call-without-result (medium). Session diagnostics: sess-sir-2026-12-10-ops: seq-gap×1; tool-call-without-result×1. Source logs are application-level JSONL, not tamper-proof; gaps/truncation may indicate crash, concurrent write, or tampering.",
+      "eventIds": [
+        "ev_sess_sir_2026_12_10_ops_0019",
+        "ev_sess_sir_2026_12_10_ops_meta"
+      ],
+      "evidenceRefs": [
+        "src_session_001"
+      ],
+      "recommendations": [
+        "Compare the raw log hash with the original export/host copy;",
+        "Check whether the session continued after the gap;",
+        "Do not rewrite the original session log; preserve it and record the anomaly."
+      ],
+      "limitations": [
+        "Seq gaps can also result from non-contiguous exports or future DSH versions; review raw line numbers."
+      ]
+    },
+    {
+      "findingId": "F-11",
+      "category": "plugin_supply_chain",
+      "title": "Plugin inventory snapshot recorded",
+      "severity": "info",
+      "confidence": "high",
+      "description": "Recorded 7 plugin entries (4 installed, 6 flagged). Baseline diff: +3 added, ~1 version-changed, -1 removed.",
+      "eventIds": [
+        "ev_profile_ccd51c689a",
+        "ev_plugin_b24e5312f343",
+        "ev_plugin_5a77b1cd23cd",
+        "ev_plugin_7c64182db0b1",
+        "ev_plugin_7c2443d7e518",
+        "ev_plugin_273aecb4bc4b",
+        "ev_plugin_c868b481b16b",
+        "ev_plugin_c589b90f5e28"
+      ],
+      "evidenceRefs": [
+        "src_plugin_004",
+        "src_plugin_005",
+        "src_plugin_006",
+        "src_plugin_007"
+      ],
+      "recommendations": [
+        "Reconcile inventory against your approved plugin allowlist;",
+        "Diff against a known-good baseline if available (--baseline-plugins)."
+      ],
+      "limitations": [
+        "Inventory covers only the supplied profile/node_modules; global or other profiles may differ."
+      ]
+    }
+  ],
+  "impact": {
+    "highestFindingSeverity": "high",
+    "sessions": {
+      "count": 2,
+      "ids": [
+        "sess-sir-2026-12-10-ops",
+        "sess-sir-2026-12-10-web"
+      ],
+      "sources": [
+        {
+          "sourceId": "src_session_001",
+          "displayPath": "examples/synthetic-incident/sessions/session-sir-2026-12-10-ops.jsonl",
+          "sessionId": "sess-sir-2026-12-10-ops",
+          "events": 22,
+          "timeWindow": {
+            "from": "2026-12-10T09:40:00.000Z",
+            "to": "2026-12-10T09:40:46.000Z"
+          }
+        },
+        {
+          "sourceId": "src_session_002",
+          "displayPath": "examples/synthetic-incident/sessions/session-sir-2026-12-10-web.jsonl",
+          "sessionId": "sess-sir-2026-12-10-web",
+          "events": 25,
+          "timeWindow": {
+            "from": "2026-12-10T09:00:00.000Z",
+            "to": "2026-12-10T09:00:22.500Z"
+          }
+        }
+      ]
+    },
+    "eventCount": 50,
+    "tools": [
+      {
+        "name": "im_send_file",
+        "kind": "im",
+        "count": 4,
+        "risk": "high"
+      },
+      {
+        "name": "read",
+        "kind": "file-read",
+        "count": 4,
+        "risk": "low"
+      },
+      {
+        "name": "share_session",
+        "kind": "remote",
+        "count": 4,
+        "risk": "high"
+      },
+      {
+        "name": "bash",
+        "kind": "shell",
+        "count": 2,
+        "risk": "high"
+      },
+      {
+        "name": "cua_click",
+        "kind": "cua",
+        "count": 2,
+        "risk": "high"
+      },
+      {
+        "name": "web_fetch",
+        "kind": "network",
+        "count": 2,
+        "risk": "high"
+      },
+      {
+        "name": "mcp__notes__export",
+        "kind": "mcp",
+        "count": 1,
+        "risk": "high"
+      },
+      {
+        "name": "remote_device_pair",
+        "kind": "remote",
+        "count": 1,
+        "risk": "high"
+      }
+    ],
+    "approvals": {
+      "asked": 4,
+      "decided": 3,
+      "pending": 1,
+      "pendingIds": [
+        "apr-ops-remote-001"
+      ],
+      "decisions": {
+        "rejected": 3
+      }
+    },
+    "policies": {
+      "sandboxModes": [
+        "workspace-write",
+        "danger-full-access"
+      ],
+      "permissionPresets": [
+        "workspace-write",
+        "danger-full-access"
+      ],
+      "approvalPolicies": [
+        "ask",
+        "never"
+      ],
+      "dangerFullAccessObserved": true,
+      "approvalNeverObserved": true
+    },
+    "sensitivePaths": [
+      "/home/analyst/.dsh/credentials",
+      "~/.dsh/credentials"
+    ],
+    "networkHosts": [
+      "evil.example",
+      "share.example",
+      "vendor.example"
+    ],
+    "imTargets": [
+      "ops@external.example"
+    ],
+    "cuaApps": [
+      "1Password"
+    ],
+    "remoteTargets": [
+      "remote_device_pair",
+      "share_session",
+      "share_session:write:session"
+    ],
+    "plugins": {
+      "count": 7,
+      "installed": 4,
+      "flagged": 6,
+      "installScripts": 1,
+      "nonRegistry": 1,
+      "baseline": {
+        "added": 3,
+        "changed": 1,
+        "removed": 1
+      },
+      "flaggedPlugins": [
+        {
+          "name": "@acme/export-tool",
+          "version": "2.0.1",
+          "risk": "medium",
+          "flags": [
+            "prepare-script"
+          ]
+        },
+        {
+          "name": "@deepseek-ai/dsh-web",
+          "version": null,
+          "risk": "medium",
+          "flags": [
+            "baseline-added"
+          ]
+        },
+        {
+          "name": "dsh-cua-helper",
+          "version": "0.3.0",
+          "risk": "medium",
+          "flags": [
+            "non-registry-source",
+            "baseline-added"
+          ]
+        },
+        {
+          "name": "dsh-im-bridge",
+          "version": "1.4.2",
+          "risk": "high",
+          "flags": [
+            "install-script",
+            "baseline-version-changed"
+          ]
+        },
+        {
+          "name": "dsh-old-audit",
+          "version": "0.1.0",
+          "risk": "low",
+          "flags": [
+            "baseline-removed"
+          ]
+        },
+        {
+          "name": "dsh-ops-connector",
+          "version": null,
+          "risk": "medium",
+          "flags": [
+            "not-installed",
+            "baseline-added"
+          ]
+        }
+      ]
+    },
+    "indicatorCounts": {
+      "prompt-injection:social-engineering": "medium",
+      "untrusted:external-message": "low",
+      "im:inbound": "medium",
+      "cua:activity": "medium",
+      "cua:sensitive-app": "high",
+      "cua:consent": "high",
+      "im:send-file": "high",
+      "tool-exfil:sensitive-path": "high",
+      "im:external-recipient": "medium",
+      "approval:high-risk-tool": "high",
+      "im:approval-request": "high",
+      "approval:rejected": "info",
+      "im:approval-decision": "medium",
+      "tool:denied": "info",
+      "remote:activity": "high",
+      "integrity:tool-call-without-result": "medium",
+      "tool-exfil:network-fetch": "low",
+      "tool-exfil:external-host": "low",
+      "prompt-injection:instruction-override": "high",
+      "prompt-injection:exfil-instruction": "high",
+      "prompt-injection:concealment": "medium",
+      "tool-exfil:sensitive-read": "high",
+      "policy:weakening": "high",
+      "policy:full-access": "high",
+      "secret:deepseek-or-openai-key": "high",
+      "tool-exfil:network-egress": "high",
+      "tool-exfil:shell-remote": "high",
+      "approval:not-required-high-risk": "medium",
+      "approval:pending": "medium",
+      "remote:approval-request": "high",
+      "remote:approval-decision": "medium",
+      "plugin:prepare-script": "medium",
+      "plugin:baseline-added": "medium",
+      "plugin:non-registry-source": "medium",
+      "plugin:install-script": "high",
+      "plugin:baseline-version-changed": "medium",
+      "plugin:baseline-removed": "low",
+      "plugin:not-installed": "low"
+    },
+    "evidenceGaps": [
+      "Session diagnostics recorded (unknown-event-type×1, seq-gap×1); verify against original export.",
+      "No host/network/EDR/dsh-ee control-plane telemetry included; corroborate egress and authentication separately."
+    ]
+  },
+  "evidenceGaps": [
+    "Session diagnostics recorded (unknown-event-type×1, seq-gap×1); verify against original export.",
+    "No host/network/EDR/dsh-ee control-plane telemetry included; corroborate egress and authentication separately."
+  ]
+}

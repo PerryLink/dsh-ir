@@ -1,0 +1,52 @@
+{
+  "name": "dsh-ir",
+  "version": "0.1.0",
+  "private": false,
+  "description": "DSH IR/forensics MVP: read-only incident collector (session JSONL, approval logs, plugin inventory, DSH metadata) producing a hash-chained, Ed25519-signed, verifiable incident pack + enterprise audit-evidence export + IR playbook. Synthetic data only; not a certification or legal evidence.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:fixtures": "node tools/build-fixtures.mjs",
+    "build:example": "node tools/build-example.mjs",
+    "verify:example": "node bin/dsh-ir.mjs verify examples/incident-pack",
+    "verify:audit-example": "node bin/dsh-ir.mjs verify-audit examples/audit-evidence-export",
+    "verify": "node bin/dsh-ir.mjs verify examples/incident-pack && node bin/dsh-ir.mjs verify-audit examples/audit-evidence-export && node --test tests/*.test.mjs"
+  },
+  "bin": {
+    "dsh-ir": "bin/dsh-ir.mjs"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "incident-response",
+    "forensics",
+    "ir",
+    "evidence-pack",
+    "audit",
+    "evidence"
+  ],
+  "files": [
+    "bin",
+    "lib",
+    "schema",
+    "docs",
+    "examples",
+    "tools",
+    "PLAYBOOK.md",
+    "README.md",
+    "MARKET-2026-12-15.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PerryLink/dsh-ir.git"
+  },
+  "homepage": "https://github.com/PerryLink/dsh-ir#readme",
+  "bugs": {
+    "url": "https://github.com/PerryLink/dsh-ir/issues"
+  }
+}

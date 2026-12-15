@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/dsh-ir-approval-log-0.1.0.schema.json",
+  "title": "DSH IR Approval Log Line v0.1",
+  "description": "One JSONL line accepted by --approval-log. Three shapes are accepted: raw DSH approval/asked event, raw DSH approval/decided event, or a compact record with both request and decision fields. DSH writes approvals into session JSONL (log-only, per-session, pair by id); a standalone export may use either shape. For raw events, `data` may wrap the payload as in session logs. Timestamps accept RFC 3339 or epoch milliseconds.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "const": "approval/asked" },
+        "id": { "type": "string", "minLength": 1 },
+        "toolName": { "type": "string", "minLength": 1 },
+        "callId": { "type": "string" },
+        "reason": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "time": { "type": ["number", "string"] }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["type", "id", "outcome"],
+      "properties": {
+        "type": { "const": "approval/decided" },
+        "id": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["allowed-once", "rejected", "cancelled", "unavailable"] },
+        "sessionId": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 0 },
+        "time": { "type": ["number", "string"] }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["approvalId"],
+      "properties": {
+        "approvalId": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string" },
+        "toolName": { "type": "string" },
+        "callId": { "type": "string" },
+        "reason": { "type": "string" },
+        "policy": { "type": "string" },
+        "requestedAt": { "type": ["string", "number"] },
+        "askedAt": { "type": ["string", "number"] },
+        "decidedAt": { "type": ["string", "number"] },
+        "outcome": { "type": ["string", "null"] },
+        "decision": { "type": ["string", "null"] },
+        "decidedBy": { "type": "string" },
+        "seq": { "type": "integer", "minimum": 0 }
+      }
+    }
+  ]
+}

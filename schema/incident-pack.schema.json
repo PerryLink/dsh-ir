@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/dsh-ir-incident-pack-0.1.0.schema.json",
+  "title": "DSH IR Incident Pack Manifest v0.1",
+  "description": "TEMPLATE / SUPPORT ARTIFACT ONLY. Signed manifest of a read-only incident evidence pack collected from operator-supplied DSH session logs, approval logs, plugin inventory and metadata. It is not a certification, audit opinion, forensic lab report, or legal evidence. The chain and signature are computed at collection time and only prove the pack has not changed since collection; they do not prove source records were authentic or complete. The hash-chain and Ed25519 recipe is shared with the sibling dsh-ee-audit-evidence pack schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packType",
+    "packId",
+    "generatedAt",
+    "generator",
+    "incident",
+    "organization",
+    "scope",
+    "classification",
+    "redaction",
+    "retention",
+    "sources",
+    "timeline",
+    "files",
+    "integrity",
+    "limitations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "packType": { "const": "dsh-incident-pack" },
+    "packId": { "type": "string", "pattern": "^ip_[a-z0-9][a-z0-9_-]{7,63}$" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "generator": { "$ref": "#/$defs/generator" },
+    "incident": { "$ref": "#/$defs/incident" },
+    "organization": { "$ref": "#/$defs/organization" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "classification": { "enum": ["internal", "confidential", "restricted"] },
+    "redaction": { "$ref": "#/$defs/redaction" },
+    "retention": { "$ref": "#/$defs/retention" },
+    "sources": { "$ref": "#/$defs/sources" },
+    "timeline": { "$ref": "#/$defs/timeline" },
+    "files": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/file" }
+    },
+    "integrity": { "$ref": "#/$defs/integrity" },
+    "limitations": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "type": "string", "minLength": 10 }
+    }
+  },
+  "$defs": {
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "runId", "operator", "tool"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string", "minLength": 1 },
+        "operator": { "type": "string", "minLength": 1 },
+        "tool": { "type": "string", "minLength": 1 }
+      }
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "tenantId", "environment"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "tenantId": { "type": "string", "minLength": 1 },
+        "environment": { "enum": ["production", "staging", "lab"] },
+        "contact": { "type": "string", "minLength": 3 }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "systems", "hosts", "period", "exclusions"],
+      "properties": {
+        "description": { "type": "string", "minLength": 10 },
+        "systems": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["dsh"] }
+        },
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "type": "string", "format": "date-time" },
+            "to": { "type": "string", "format": "date-time" }
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applied", "profile", "rules", "rawEvidenceIncluded", "rawSnapshotDirectory"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "profile": { "type": "string", "minLength": 1 },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "rawEvidenceIncluded": { "type": "boolean" },
+        "rawSnapshotDirectory": { "type": ["string", "null"] }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyId", "class", "retentionDays", "retainUntil", "legalHold", "basis", "disposalMethod"],
+      "properties": {
+        "policyId": { "type": "string", "minLength": 1 },
+        "class": { "enum": ["incident-evidence", "audit-evidence", "audit-log", "operational-log"] },
+        "retentionDays": { "type": "integer", "minimum": 180 },
+        "retainUntil": { "type": "string", "format": "date-time" },
+        "legalHold": { "type": "boolean" },
+        "basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "disposalMethod": { "type": "string", "minLength": 3 }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputRoots", "inputCount", "rawIncluded", "evidenceIndex", "evidenceIndexSha256", "dshVersion"],
+      "properties": {
+        "inputRoots": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "inputCount": { "type": "integer", "minimum": 1 },
+        "rawIncluded": { "type": "boolean" },
+        "evidenceIndex": { "const": "evidence-index.json" },
+        "evidenceIndexSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "dshVersion": { "type": "string", "minLength": 1 }
+      }
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "markdownFile", "eventCount", "headHash"],
+      "properties": {
+        "file": { "const": "timeline.jsonl" },
+        "markdownFile": { "const": "timeline.md" },
+        "eventCount": { "type": "integer", "minimum": 1 },
+        "headHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role", "sha256", "bytes"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._/-]+$" },
+        "role": {
+          "enum": ["timeline", "timeline_markdown", "incident", "evidence_index", "readme", "raw_evidence"]
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chain", "signature", "verification"],
+      "properties": {
+        "chain": { "$ref": "#/$defs/chain" },
+        "signature": { "$ref": "#/$defs/signature" },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command"],
+          "properties": {
+            "command": { "type": "string", "minLength": 5 },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chainId", "hashAlgorithm", "canonicalization", "genesisHash", "headHash", "eventCount", "hashRecipe"],
+      "properties": {
+        "chainId": { "type": "string", "minLength": 4 },
+        "hashAlgorithm": { "const": "SHA-256" },
+        "canonicalization": { "type": "string", "minLength": 10 },
+        "genesisHash": { "type": "string", "pattern": "^0{64}$" },
+        "headHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "eventCount": { "type": "integer", "minimum": 1 },
+        "hashRecipe": { "type": "string", "minLength": 10 }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "keyId", "publicKeyPem", "signedAt", "payload", "value"],
+      "properties": {
+        "alg": { "const": "Ed25519" },
+        "keyId": { "type": "string", "minLength": 1 },
+        "publicKeyPem": { "type": "string", "minLength": 60 },
+        "signedAt": { "type": "string", "format": "date-time" },
+        "payload": { "const": "canonicalJson(pack without integrity.signature.value)" },
+        "value": { "type": "string", "minLength": 40 }
+      }
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incidentId",
+        "title",
+        "severity",
+        "severityDerived",
+        "status",
+        "detectedAt",
+        "reportedBy",
+        "ticket",
+        "description",
+        "summary",
+        "timeWindow",
+        "scope",
+        "findings",
+        "impact",
+        "evidenceGaps"
+      ],
+      "properties": {
+        "incidentId": { "type": "string", "minLength": 3 },
+        "title": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+        "severityDerived": { "enum": ["info", "low", "medium", "high", "critical"] },
+        "status": { "enum": ["open", "investigating", "contained", "recovering", "closed", "unknown"] },
+        "detectedAt": { "type": "string", "format": "date-time" },
+        "reportedBy": { "type": ["string", "null"] },
+        "ticket": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "summary": { "type": "string", "minLength": 10 },
+        "timeWindow": { "$ref": "#/$defs/timeWindow" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "impact": { "$ref": "#/$defs/impact" },
+        "evidenceGaps": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "timeWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findingId",
+        "category",
+        "title",
+        "severity",
+        "confidence",
+        "description",
+        "eventIds",
+        "evidenceRefs",
+        "recommendations",
+        "limitations"
+      ],
+      "properties": {
+        "findingId": { "type": "string", "pattern": "^F-[0-9]{2,}$" },
+        "category": {
+          "enum": [
+            "prompt_injection",
+            "tool_exfiltration",
+            "plugin_supply_chain",
+            "cua",
+            "im",
+            "remote_sharing",
+            "approval_anomaly",
+            "policy_weakening",
+            "secret_exposure",
+            "integrity_anomaly",
+            "destructive_action",
+            "other"
+          ]
+        },
+        "title": { "type": "string", "minLength": 3 },
+        "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+        "confidence": { "enum": ["low", "medium", "high"] },
+        "description": { "type": "string", "minLength": 10 },
+        "eventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^ev_[a-z0-9][a-z0-9_-]{7,63}$" }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "recommendations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highestFindingSeverity",
+        "sessions",
+        "eventCount",
+        "tools",
+        "approvals",
+        "policies",
+        "sensitivePaths",
+        "networkHosts",
+        "imTargets",
+        "cuaApps",
+        "remoteTargets",
+        "plugins",
+        "indicatorCounts",
+        "evidenceGaps"
+      ],
+      "properties": {
+        "highestFindingSeverity": { "enum": ["info", "low", "medium", "high", "critical"] },
+        "sessions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "ids", "sources"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 0 },
+            "ids": { "type": "array", "items": { "type": "string" } },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["sourceId", "displayPath", "sessionId", "events", "timeWindow"],
+                "properties": {
+                  "sourceId": { "type": "string" },
+                  "displayPath": { "type": "string" },
+                  "sessionId": { "type": ["string", "null"] },
+                  "events": { "type": "integer", "minimum": 0 },
+                  "timeWindow": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["from", "to"],
+                    "properties": {
+                      "from": { "type": ["string", "null"] },
+                      "to": { "type": ["string", "null"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "eventCount": { "type": "integer", "minimum": 0 },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "kind", "count", "risk"],
+            "properties": {
+              "name": { "type": "string" },
+              "kind": { "type": "string" },
+              "count": { "type": "integer", "minimum": 0 },
+              "risk": { "type": "string" }
+            }
+          }
+        },
+        "approvals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asked", "decided", "pending", "pendingIds", "decisions"],
+          "properties": {
+            "asked": { "type": "integer", "minimum": 0 },
+            "decided": { "type": "integer", "minimum": 0 },
+            "pending": { "type": "integer", "minimum": 0 },
+            "pendingIds": { "type": "array", "items": { "type": "string" } },
+            "decisions": { "type": "object" }
+          }
+        },
+        "policies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sandboxModes", "permissionPresets", "approvalPolicies", "dangerFullAccessObserved", "approvalNeverObserved"],
+          "properties": {
+            "sandboxModes": { "type": "array", "items": { "type": "string" } },
+            "permissionPresets": { "type": "array", "items": { "type": "string" } },
+            "approvalPolicies": { "type": "array", "items": { "type": "string" } },
+            "dangerFullAccessObserved": { "type": "boolean" },
+            "approvalNeverObserved": { "type": "boolean" }
+          }
+        },
+        "sensitivePaths": { "type": "array", "items": { "type": "string" } },
+        "networkHosts": { "type": "array", "items": { "type": "string" } },
+        "imTargets": { "type": "array", "items": { "type": "string" } },
+        "cuaApps": { "type": "array", "items": { "type": "string" } },
+        "remoteTargets": { "type": "array", "items": { "type": "string" } },
+        "plugins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "installed", "flagged", "installScripts", "nonRegistry", "baseline", "flaggedPlugins"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 0 },
+            "installed": { "type": "integer", "minimum": 0 },
+            "flagged": { "type": "integer", "minimum": 0 },
+            "installScripts": { "type": "integer", "minimum": 0 },
+            "nonRegistry": { "type": "integer", "minimum": 0 },
+            "baseline": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["added", "changed", "removed"],
+                  "properties": {
+                    "added": { "type": "integer", "minimum": 0 },
+                    "changed": { "type": "integer", "minimum": 0 },
+                    "removed": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              ]
+            },
+            "flaggedPlugins": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true,
+                "required": ["name", "version", "risk", "flags"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "version": { "type": ["string", "null"] },
+                  "risk": { "type": "string" },
+                  "flags": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "indicatorCounts": { "type": "object" },
+        "evidenceGaps": { "type": "array", "items": { "type": "string", "minLength": 3 } }
+      }
+    }
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/dsh-ir-timeline-event-0.1.0.schema.json",
+  "title": "DSH IR Timeline Event v0.1",
+  "description": "One normalized incident timeline event derived from a DSH session event, standalone approval-log record, or plugin inventory manifest. Event IDs use the same pattern as dsh-ee-audit-evidence events so the pack maps directly to the audit-evidence schema. Risk indicators are heuristic signals, not verdicts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "occurredAt",
+    "recordedAt",
+    "actor",
+    "action",
+    "tool",
+    "target",
+    "parameters",
+    "result",
+    "approval",
+    "risk",
+    "summary",
+    "source",
+    "integrity"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "pattern": "^ev_[a-z0-9][a-z0-9_-]{7,63}$",
+      "description": "Deterministic event id; enterprise-compatible pattern (e.g. ev_sess_lab_001_0012 or ev_appr_<hash>_asked)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Source event time in UTC (DSH epoch ms converted to RFC 3339)."
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Collection time (pack generatedAt)."
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "enum": ["user", "agent", "system", "service", "unknown"] },
+        "id": { "type": "string", "minLength": 1 },
+        "username": { "type": "string" },
+        "sessionId": { "type": "string" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "verb"],
+      "properties": {
+        "category": {
+          "enum": [
+            "authentication",
+            "authorization",
+            "identity_management",
+            "configuration",
+            "change_control",
+            "tool_execution",
+            "approval",
+            "data_access",
+            "data_export",
+            "plugin_distribution",
+            "model_access",
+            "admin_recovery",
+            "other"
+          ]
+        },
+        "verb": { "type": "string", "pattern": "^[a-z][a-z0-9_.:/-]*$" },
+        "description": { "type": "string" }
+      }
+    },
+    "tool": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "callId": { "type": "string" },
+            "kind": { "type": "string", "minLength": 1 },
+            "risk": { "enum": ["low", "medium", "high", "unknown"] }
+          }
+        }
+      ]
+    },
+    "target": { "type": ["string", "null"] },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["redacted", "source"],
+      "properties": {
+        "redacted": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "values": { "type": "object" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "source": {
+          "enum": ["platform_record", "correlated_tool_call", "redacted_by_collector", "not_available"]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["success", "failure", "denied", "cancelled", "unavailable", "unknown"] },
+        "errorCode": { "type": "string" },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "policy", "decision"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "approvalId": { "type": "string" },
+        "policy": { "enum": ["ask", "never", "not-applicable", "unknown"] },
+        "decision": {
+          "enum": ["allowed-once", "approved", "rejected", "cancelled", "unavailable", "pending", "not-required", "not-applicable"]
+        },
+        "decidedBy": { "type": "string" },
+        "decidedAt": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string" }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "indicators"],
+      "properties": {
+        "level": { "enum": ["none", "low", "medium", "high", "critical"] },
+        "indicators": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "file", "line", "seq", "rawSha256", "recordType"],
+      "properties": {
+        "sourceId": { "type": "string", "minLength": 1 },
+        "file": { "type": "string", "minLength": 1 },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "seq": { "type": ["integer", "null"], "minimum": 0 },
+        "rawSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "recordType": {
+          "enum": ["session_event", "approval_event", "plugin_manifest", "host_metadata"]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "prevHash", "hash"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "prevHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "notes": { "type": "string" }
+  }
+}

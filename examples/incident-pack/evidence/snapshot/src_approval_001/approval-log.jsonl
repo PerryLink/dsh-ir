@@ -1,0 +1,2 @@
+{"type":"approval/asked","id":"apr-ops-remote-001","toolName":"remote_device_pair","callId":"call-remote-004","reason":"Pair contractor device after remote-sharing request","sessionId":"sess-sir-2026-12-10-ops","seq":25,"time":1796896320000}
+{"approvalId":"apr-ops-share-002","sessionId":"sess-sir-2026-12-10-ops","toolName":"share_session","callId":"call-share-009","reason":"Create read-write shared session link for external reviewer","policy":"ask","requestedAt":"2026-12-10T09:53:10Z","decidedAt":"2026-12-10T09:53:40Z","outcome":"rejected","decidedBy":"user:analyst01"}

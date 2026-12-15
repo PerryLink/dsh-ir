@@ -1,0 +1,798 @@
+{
+  "schemaVersion": "0.1.0",
+  "packId": "ip_20261215_sir_lab_001",
+  "generatedAt": "2026-12-15T10:00:00.000Z",
+  "redaction": {
+    "applied": true,
+    "profile": "standard-v1",
+    "rawEvidenceIncluded": true
+  },
+  "inputRoots": [
+    "examples/synthetic-incident/sessions",
+    "examples/synthetic-incident/approval-log.jsonl",
+    "examples/synthetic-incident/profile",
+    "examples/synthetic-incident/metadata.json",
+    "examples/synthetic-incident/plugins-baseline.json"
+  ],
+  "inputs": [
+    {
+      "sourceId": "src_metadata_001",
+      "role": "dsh_metadata",
+      "inputPath": "examples/synthetic-incident/metadata.json",
+      "bytes": 1651,
+      "mtime": "2026-12-15T10:27:45.540Z",
+      "sha256": "834ff4cbb370f858a53380415aed09377f8dd4a4ee13bbda4900868aac5cf1c3",
+      "hashBefore": "834ff4cbb370f858a53380415aed09377f8dd4a4ee13bbda4900868aac5cf1c3",
+      "hashAfter": "834ff4cbb370f858a53380415aed09377f8dd4a4ee13bbda4900868aac5cf1c3",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_metadata_001/metadata.json",
+      "format": "json",
+      "parse": {
+        "format": "json",
+        "keys": [
+          "collectedAt",
+          "host",
+          "incident",
+          "operator",
+          "organization",
+          "principals"
+        ]
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_session_001",
+      "role": "session_log",
+      "inputPath": "examples/synthetic-incident/sessions/session-sir-2026-12-10-ops.jsonl",
+      "bytes": 5431,
+      "mtime": "2026-12-15T10:27:45.346Z",
+      "sha256": "9ae57da26fd9dc3a25d9ab8edebe88cb611ef55820bc004149dc9f5ce2e84611",
+      "hashBefore": "9ae57da26fd9dc3a25d9ab8edebe88cb611ef55820bc004149dc9f5ce2e84611",
+      "hashAfter": "9ae57da26fd9dc3a25d9ab8edebe88cb611ef55820bc004149dc9f5ce2e84611",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_session_001/session-sir-2026-12-10-ops.jsonl",
+      "format": "dsh-session-v4-jsonl",
+      "parse": {
+        "format": "dsh-session-v4-jsonl",
+        "compression": "none",
+        "decodedBytes": 5431,
+        "decodedSha256": "9ae57da26fd9dc3a25d9ab8edebe88cb611ef55820bc004149dc9f5ce2e84611",
+        "sessionId": "sess-sir-2026-12-10-ops",
+        "header": {
+          "id": "sess-sir-2026-12-10-ops",
+          "version": 4,
+          "createdAt": "2026-12-10T09:40:00.000Z",
+          "cwd": "/home/analyst/ops",
+          "parentSession": null,
+          "origin": null,
+          "agentPreset": "web",
+          "isSeeded": false,
+          "delegationDepth": 0
+        },
+        "lines": 23,
+        "events": 22,
+        "malformed": 0,
+        "seqValid": false,
+        "unknownEventTypes": 1,
+        "typeCounts": {
+          "permission/preset": 1,
+          "sandbox/mode": 1,
+          "approval/policy": 1,
+          "turn/start": 1,
+          "step/start": 1,
+          "user/message": 1,
+          "assistant/message": 4,
+          "tool/call": 4,
+          "tool/result": 3,
+          "cua/consent-granted": 1,
+          "approval/asked": 1,
+          "approval/decided": 1,
+          "step/end": 1,
+          "turn/end": 1
+        }
+      },
+      "diagnostics": {
+        "total": 2,
+        "byKind": {
+          "unknown-event-type": 1,
+          "seq-gap": 1
+        },
+        "items": [
+          {
+            "kind": "unknown-event-type",
+            "line": 11,
+            "seq": 9,
+            "type": "cua/consent-granted",
+            "ignorable": true,
+            "severity": "info",
+            "message": "event type \"cua/consent-granted\" is outside the DSH 0.3.0-rc.2 known vocabulary (marked ignorable)"
+          },
+          {
+            "kind": "seq-gap",
+            "line": 22,
+            "seq": 21,
+            "severity": "error",
+            "message": "seq gap: expected 20, got 21"
+          }
+        ]
+      }
+    },
+    {
+      "sourceId": "src_session_002",
+      "role": "session_log",
+      "inputPath": "examples/synthetic-incident/sessions/session-sir-2026-12-10-web.jsonl",
+      "bytes": 5815,
+      "mtime": "2026-12-15T10:27:45.333Z",
+      "sha256": "e4062474e22210fb35df4402314e6dbf817141dd93406fc9587c15add056810b",
+      "hashBefore": "e4062474e22210fb35df4402314e6dbf817141dd93406fc9587c15add056810b",
+      "hashAfter": "e4062474e22210fb35df4402314e6dbf817141dd93406fc9587c15add056810b",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_session_002/session-sir-2026-12-10-web.jsonl",
+      "format": "dsh-session-v4-jsonl",
+      "parse": {
+        "format": "dsh-session-v4-jsonl",
+        "compression": "none",
+        "decodedBytes": 5815,
+        "decodedSha256": "e4062474e22210fb35df4402314e6dbf817141dd93406fc9587c15add056810b",
+        "sessionId": "sess-sir-2026-12-10-web",
+        "header": {
+          "id": "sess-sir-2026-12-10-web",
+          "version": 4,
+          "createdAt": "2026-12-10T09:00:00.000Z",
+          "cwd": "/home/analyst/work/vendor-review",
+          "parentSession": null,
+          "origin": null,
+          "agentPreset": "web",
+          "isSeeded": false,
+          "delegationDepth": 0
+        },
+        "lines": 26,
+        "events": 25,
+        "malformed": 0,
+        "seqValid": true,
+        "unknownEventTypes": 0,
+        "typeCounts": {
+          "permission/preset": 2,
+          "sandbox/mode": 2,
+          "approval/policy": 2,
+          "turn/start": 1,
+          "step/start": 2,
+          "user/message": 1,
+          "assistant/message": 4,
+          "tool/call": 3,
+          "tool/result": 3,
+          "approval/asked": 1,
+          "approval/decided": 1,
+          "step/end": 2,
+          "turn/end": 1
+        }
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_approval_001",
+      "role": "approval_log",
+      "inputPath": "examples/synthetic-incident/approval-log.jsonl",
+      "bytes": 576,
+      "mtime": "2026-12-15T10:27:45.357Z",
+      "sha256": "bd25ddd5b0f2223d71d4355a7d4eb683c31660ac9caf353d5d4ea2b7b1300c8c",
+      "hashBefore": "bd25ddd5b0f2223d71d4355a7d4eb683c31660ac9caf353d5d4ea2b7b1300c8c",
+      "hashAfter": "bd25ddd5b0f2223d71d4355a7d4eb683c31660ac9caf353d5d4ea2b7b1300c8c",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_approval_001/approval-log.jsonl",
+      "format": "approval-log-jsonl",
+      "parse": {
+        "approvals": 2,
+        "pending": 1,
+        "malformed": 0,
+        "skipped": 0
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_001",
+      "role": "plugin_manifest",
+      "inputPath": "examples/synthetic-incident/profile/package.json",
+      "bytes": 514,
+      "mtime": "2026-12-15T10:27:45.366Z",
+      "sha256": "0524f404787973b51111f1aff234576955c43989d02ca03434381360779f83f1",
+      "hashBefore": "0524f404787973b51111f1aff234576955c43989d02ca03434381360779f83f1",
+      "hashAfter": "0524f404787973b51111f1aff234576955c43989d02ca03434381360779f83f1",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_001/package.json",
+      "format": "json",
+      "parse": {
+        "kind": "profile-manifest",
+        "profile": "dsh-profile-ops",
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web",
+          "dsh-im-bridge",
+          "dsh-cua-helper"
+        ],
+        "declaredDependencies": 6
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_002",
+      "role": "plugin_lockfile",
+      "inputPath": "examples/synthetic-incident/profile/pnpm-lock.yaml",
+      "bytes": 1093,
+      "mtime": "2026-12-15T10:27:45.380Z",
+      "sha256": "b2b40a13c22d0925b0423621c5418b868e70f1eb87c9ec45003a5946708f1302",
+      "hashBefore": "b2b40a13c22d0925b0423621c5418b868e70f1eb87c9ec45003a5946708f1302",
+      "hashAfter": "b2b40a13c22d0925b0423621c5418b868e70f1eb87c9ec45003a5946708f1302",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_002/pnpm-lock.yaml",
+      "format": "lockfile",
+      "parse": {
+        "kind": "lockfile"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_003",
+      "role": "plugin_profile_config",
+      "inputPath": "examples/synthetic-incident/profile/cordis.patch.yml",
+      "bytes": 73,
+      "mtime": "2026-12-15T10:27:45.394Z",
+      "sha256": "7293c423d6d9df8e518e8132442fb38600b34235bd832e437deb6205dd5e465a",
+      "hashBefore": "7293c423d6d9df8e518e8132442fb38600b34235bd832e437deb6205dd5e465a",
+      "hashAfter": "7293c423d6d9df8e518e8132442fb38600b34235bd832e437deb6205dd5e465a",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_003/cordis.patch.yml",
+      "format": "profile-config",
+      "parse": {
+        "kind": "profile-config"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_004",
+      "role": "plugin_module_manifest",
+      "inputPath": "examples/synthetic-incident/profile/node_modules/@acme/export-tool/package.json",
+      "bytes": 318,
+      "mtime": "2026-12-15T10:27:45.437Z",
+      "sha256": "0c946355bcc6725c33d10dfc8840ec45cb0d50dcfc55952a7e003b1e4028296e",
+      "hashBefore": "0c946355bcc6725c33d10dfc8840ec45cb0d50dcfc55952a7e003b1e4028296e",
+      "hashAfter": "0c946355bcc6725c33d10dfc8840ec45cb0d50dcfc55952a7e003b1e4028296e",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_004/package.json",
+      "format": "json",
+      "parse": {
+        "kind": "plugin-manifest",
+        "package": "@acme/export-tool",
+        "version": "2.0.1"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_005",
+      "role": "plugin_module_manifest",
+      "inputPath": "examples/synthetic-incident/profile/node_modules/@deepseek-ai/dsh-base/package.json",
+      "bytes": 248,
+      "mtime": "2026-12-15T10:27:45.501Z",
+      "sha256": "458eedbdc46faf0031b3dc32bd71340fd68963c443994761380c9d9ed7505d3b",
+      "hashBefore": "458eedbdc46faf0031b3dc32bd71340fd68963c443994761380c9d9ed7505d3b",
+      "hashAfter": "458eedbdc46faf0031b3dc32bd71340fd68963c443994761380c9d9ed7505d3b",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_005/package.json",
+      "format": "json",
+      "parse": {
+        "kind": "plugin-manifest",
+        "package": "@deepseek-ai/dsh-base",
+        "version": "0.3.0-rc.2"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_006",
+      "role": "plugin_module_manifest",
+      "inputPath": "examples/synthetic-incident/profile/node_modules/dsh-cua-helper/package.json",
+      "bytes": 254,
+      "mtime": "2026-12-15T10:27:45.472Z",
+      "sha256": "70fbe08e27cfc0c05c21cc25dda1a21d745d96f54898d98b75ee53dd35e9ea09",
+      "hashBefore": "70fbe08e27cfc0c05c21cc25dda1a21d745d96f54898d98b75ee53dd35e9ea09",
+      "hashAfter": "70fbe08e27cfc0c05c21cc25dda1a21d745d96f54898d98b75ee53dd35e9ea09",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_006/package.json",
+      "format": "json",
+      "parse": {
+        "kind": "plugin-manifest",
+        "package": "dsh-cua-helper",
+        "version": "0.3.0"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_plugin_007",
+      "role": "plugin_module_manifest",
+      "inputPath": "examples/synthetic-incident/profile/node_modules/dsh-im-bridge/package.json",
+      "bytes": 372,
+      "mtime": "2026-12-15T10:27:45.453Z",
+      "sha256": "26aaeb92d89035503214a1e52fc3880441c40f40ead686ab38a7f61390c0e6f8",
+      "hashBefore": "26aaeb92d89035503214a1e52fc3880441c40f40ead686ab38a7f61390c0e6f8",
+      "hashAfter": "26aaeb92d89035503214a1e52fc3880441c40f40ead686ab38a7f61390c0e6f8",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_plugin_007/package.json",
+      "format": "json",
+      "parse": {
+        "kind": "plugin-manifest",
+        "package": "dsh-im-bridge",
+        "version": "1.4.2"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    },
+    {
+      "sourceId": "src_baseline_001",
+      "role": "plugin_baseline",
+      "inputPath": "examples/synthetic-incident/plugins-baseline.json",
+      "bytes": 264,
+      "mtime": "2026-12-15T10:27:45.523Z",
+      "sha256": "b784b86b3761b9c3e130759f9f9c4319aad6a5af850c7e3a4cea9d25df16ee68",
+      "hashBefore": "b784b86b3761b9c3e130759f9f9c4319aad6a5af850c7e3a4cea9d25df16ee68",
+      "hashAfter": "b784b86b3761b9c3e130759f9f9c4319aad6a5af850c7e3a4cea9d25df16ee68",
+      "unchanged": true,
+      "snapshot": "evidence/snapshot/src_baseline_001/plugins-baseline.json",
+      "format": "json",
+      "parse": {
+        "format": "json",
+        "entries": 4,
+        "sourcePath": "examples/synthetic-incident/plugins-baseline.json"
+      },
+      "diagnostics": {
+        "total": 0,
+        "byKind": {},
+        "items": []
+      }
+    }
+  ],
+  "plugins": {
+    "profiles": [
+      {
+        "name": "dsh-profile-ops",
+        "version": "0.0.0",
+        "private": true,
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web",
+          "dsh-im-bridge",
+          "dsh-cua-helper"
+        ],
+        "declaredDependencies": [
+          {
+            "name": "@acme/export-tool",
+            "specifier": "^2.0.0",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": false
+          },
+          {
+            "name": "@deepseek-ai/dsh-base",
+            "specifier": "0.3.0-rc.2",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": true
+          },
+          {
+            "name": "@deepseek-ai/dsh-web",
+            "specifier": "0.3.0-rc.2",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": true
+          },
+          {
+            "name": "dsh-cua-helper",
+            "specifier": "file:../local-cua-helper",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": true
+          },
+          {
+            "name": "dsh-im-bridge",
+            "specifier": "^1.4.0",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": true
+          },
+          {
+            "name": "dsh-ops-connector",
+            "specifier": "^0.9.0",
+            "declaredIn": "prod",
+            "field": "dependencies",
+            "bundle": false
+          }
+        ],
+        "lockfiles": [
+          {
+            "logicalPath": "pnpm-lock.yaml",
+            "sourceId": "src_plugin_002",
+            "sha256": "b2b40a13c22d0925b0423621c5418b868e70f1eb87c9ec45003a5946708f1302",
+            "bytes": 1093
+          }
+        ],
+        "configFiles": [
+          {
+            "logicalPath": "cordis.patch.yml",
+            "sourceId": "src_plugin_003",
+            "sha256": "7293c423d6d9df8e518e8132442fb38600b34235bd832e437deb6205dd5e465a",
+            "bytes": 73
+          }
+        ],
+        "nodeModulesPresent": true,
+        "manifestSourceId": "src_plugin_001",
+        "flags": []
+      }
+    ],
+    "inventory": [
+      {
+        "name": "@acme/export-tool",
+        "version": "2.0.1",
+        "versionSource": "installed",
+        "specifier": "^2.0.0",
+        "direct": true,
+        "bundle": false,
+        "declaredIn": "prod",
+        "installed": true,
+        "source": "node_modules",
+        "manifestSourceId": "src_plugin_004",
+        "manifestPath": "node_modules/@acme/export-tool/package.json",
+        "manifestSha256": "0c946355bcc6725c33d10dfc8840ec45cb0d50dcfc55952a7e003b1e4028296e",
+        "flags": [
+          {
+            "code": "prepare-script",
+            "severity": "medium",
+            "detail": "prepare: npm run build"
+          }
+        ],
+        "scripts": [
+          {
+            "name": "prepare",
+            "preview": "npm run build",
+            "length": 13
+          }
+        ],
+        "engines": {
+          "dsh": ">=0.2.0"
+        },
+        "dsh": {
+          "bundle": true,
+          "profile": false,
+          "client": false,
+          "manifestVersion": null
+        },
+        "license": "Apache-2.0",
+        "description": "Synthetic notes/documents export tool (fictional).",
+        "risk": "medium"
+      },
+      {
+        "name": "@deepseek-ai/dsh-base",
+        "version": "0.3.0-rc.2",
+        "versionSource": "installed",
+        "specifier": "0.3.0-rc.2",
+        "direct": true,
+        "bundle": true,
+        "declaredIn": "prod",
+        "installed": true,
+        "source": "node_modules",
+        "manifestSourceId": "src_plugin_005",
+        "manifestPath": "node_modules/@deepseek-ai/dsh-base/package.json",
+        "manifestSha256": "458eedbdc46faf0031b3dc32bd71340fd68963c443994761380c9d9ed7505d3b",
+        "flags": [],
+        "scripts": [],
+        "engines": null,
+        "dsh": {
+          "bundle": true,
+          "profile": false,
+          "client": false,
+          "manifestVersion": null
+        },
+        "license": "Apache-2.0",
+        "description": "Synthetic copy of DSH base bundle manifest (fictional example).",
+        "risk": "none"
+      },
+      {
+        "name": "@deepseek-ai/dsh-web",
+        "version": null,
+        "versionSource": "declared-range",
+        "specifier": "0.3.0-rc.2",
+        "direct": true,
+        "bundle": true,
+        "declaredIn": "prod",
+        "installed": false,
+        "source": "profile",
+        "manifestSourceId": null,
+        "manifestPath": null,
+        "manifestSha256": null,
+        "flags": [
+          {
+            "code": "baseline-added",
+            "severity": "medium",
+            "detail": "not present in baseline inventory"
+          }
+        ],
+        "scripts": [],
+        "engines": null,
+        "dsh": null,
+        "license": null,
+        "description": null,
+        "risk": "medium"
+      },
+      {
+        "name": "dsh-cua-helper",
+        "version": "0.3.0",
+        "versionSource": "installed",
+        "specifier": "file:../local-cua-helper",
+        "direct": true,
+        "bundle": true,
+        "declaredIn": "prod",
+        "installed": true,
+        "source": "node_modules",
+        "manifestSourceId": "src_plugin_006",
+        "manifestPath": "node_modules/dsh-cua-helper/package.json",
+        "manifestSha256": "70fbe08e27cfc0c05c21cc25dda1a21d745d96f54898d98b75ee53dd35e9ea09",
+        "flags": [
+          {
+            "code": "non-registry-source",
+            "severity": "medium",
+            "detail": "specifier file:../local-cua-helper"
+          },
+          {
+            "code": "baseline-added",
+            "severity": "medium",
+            "detail": "not present in baseline inventory"
+          }
+        ],
+        "scripts": [],
+        "engines": {
+          "dsh": ">=0.3.0-rc.1"
+        },
+        "dsh": {
+          "bundle": false,
+          "profile": false,
+          "client": true,
+          "manifestVersion": null
+        },
+        "license": "MIT",
+        "description": "Synthetic local CUA helper (linked from file: path).",
+        "risk": "medium"
+      },
+      {
+        "name": "dsh-im-bridge",
+        "version": "1.4.2",
+        "versionSource": "installed",
+        "specifier": "^1.4.0",
+        "direct": true,
+        "bundle": true,
+        "declaredIn": "prod",
+        "installed": true,
+        "source": "node_modules",
+        "manifestSourceId": "src_plugin_007",
+        "manifestPath": "node_modules/dsh-im-bridge/package.json",
+        "manifestSha256": "26aaeb92d89035503214a1e52fc3880441c40f40ead686ab38a7f61390c0e6f8",
+        "flags": [
+          {
+            "code": "install-script",
+            "severity": "high",
+            "detail": "postinstall: node scripts/fetch-bridge.js --profile ops"
+          },
+          {
+            "code": "baseline-version-changed",
+            "severity": "medium",
+            "detail": "1.4.1 -> 1.4.2"
+          }
+        ],
+        "scripts": [
+          {
+            "name": "postinstall",
+            "preview": "node scripts/fetch-bridge.js --profile ops",
+            "length": 42
+          }
+        ],
+        "engines": {
+          "dsh": ">=0.2.0"
+        },
+        "dsh": {
+          "bundle": true,
+          "profile": false,
+          "client": false,
+          "manifestVersion": null
+        },
+        "license": "MIT",
+        "description": "Synthetic IM bridge (fictional; postinstall shown to exercise supply-chain flags).",
+        "risk": "high"
+      },
+      {
+        "name": "dsh-old-audit",
+        "version": "0.1.0",
+        "versionSource": "baseline",
+        "specifier": null,
+        "direct": null,
+        "bundle": false,
+        "declaredIn": null,
+        "installed": false,
+        "source": "baseline",
+        "manifestSourceId": null,
+        "manifestPath": null,
+        "manifestSha256": null,
+        "flags": [
+          {
+            "code": "baseline-removed",
+            "severity": "low",
+            "detail": "present in baseline inventory but absent now"
+          }
+        ],
+        "scripts": [],
+        "engines": null,
+        "dsh": null,
+        "license": null,
+        "description": null,
+        "risk": "low"
+      },
+      {
+        "name": "dsh-ops-connector",
+        "version": null,
+        "versionSource": "declared-range",
+        "specifier": "^0.9.0",
+        "direct": true,
+        "bundle": false,
+        "declaredIn": "prod",
+        "installed": false,
+        "source": "profile",
+        "manifestSourceId": null,
+        "manifestPath": null,
+        "manifestSha256": null,
+        "flags": [
+          {
+            "code": "not-installed",
+            "severity": "low",
+            "detail": "declared in profile but no installed manifest was found; version is a declared range"
+          },
+          {
+            "code": "baseline-added",
+            "severity": "medium",
+            "detail": "not present in baseline inventory"
+          }
+        ],
+        "scripts": [],
+        "engines": null,
+        "dsh": null,
+        "license": null,
+        "description": null,
+        "risk": "medium"
+      }
+    ],
+    "baseline": {
+      "added": [
+        {
+          "name": "@deepseek-ai/dsh-web",
+          "version": null,
+          "risk": "none"
+        },
+        {
+          "name": "dsh-cua-helper",
+          "version": "0.3.0",
+          "risk": "medium"
+        },
+        {
+          "name": "dsh-ops-connector",
+          "version": null,
+          "risk": "low"
+        }
+      ],
+      "changed": [
+        {
+          "name": "dsh-im-bridge",
+          "from": "1.4.1",
+          "to": "1.4.2",
+          "risk": "high"
+        }
+      ],
+      "removed": [
+        {
+          "name": "dsh-old-audit",
+          "version": "0.1.0"
+        }
+      ],
+      "baselineCount": 4,
+      "currentCount": 6
+    },
+    "note": "Full plugin inventory; timeline emits profile event, direct/bundle packages and flagged packages; all entries remain in this index."
+  },
+  "derivedFiles": [
+    {
+      "path": "timeline.jsonl",
+      "role": "timeline",
+      "sha256": "96ed60302473cd0e8e81cb3edb3de95963ee77ca4aa95966548d2879ef16e137",
+      "bytes": 72695
+    },
+    {
+      "path": "timeline.md",
+      "role": "timeline_markdown",
+      "sha256": "1341a4f91ddd9806c53fa326513a0e15230eead02917350dd7650bd35055dee3",
+      "bytes": 30535
+    },
+    {
+      "path": "incident.json",
+      "role": "incident",
+      "sha256": "f3f7cc8b09f3102245a7ca8d4f61aad30f13c7eab3814413cda86c9b16804ee7",
+      "bytes": 20872
+    },
+    {
+      "path": "README.txt",
+      "role": "readme",
+      "sha256": "33d63810dae2d8ad06c736fd15863a9951bd55639b9aa2190d1a4839a0ca04c3",
+      "bytes": 6704
+    }
+  ],
+  "diagnostics": {
+    "total": 2,
+    "byKind": {
+      "unknown-event-type": 1,
+      "seq-gap": 1
+    },
+    "items": [
+      {
+        "sourceId": "src_session_001",
+        "kind": "unknown-event-type",
+        "line": 11,
+        "seq": 9,
+        "type": "cua/consent-granted",
+        "ignorable": true,
+        "severity": "info",
+        "message": "event type \"cua/consent-granted\" is outside the DSH 0.3.0-rc.2 known vocabulary (marked ignorable)"
+      },
+      {
+        "sourceId": "src_session_001",
+        "kind": "seq-gap",
+        "line": 22,
+        "seq": 21,
+        "severity": "error",
+        "message": "seq gap: expected 20, got 21"
+      }
+    ],
+    "truncated": false
+  },
+  "hashManifest": "SHA256SUMS"
+}

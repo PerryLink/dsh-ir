@@ -1,0 +1,11 @@
+{
+  "name": "@deepseek-ai/dsh-base",
+  "version": "0.3.0-rc.2",
+  "description": "Synthetic copy of DSH base bundle manifest (fictional example).",
+  "license": "Apache-2.0",
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "dsh-profile-ops",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@acme/export-tool": "^2.0.0",
+    "@deepseek-ai/dsh-base": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-web": "0.3.0-rc.2",
+    "dsh-cua-helper": "file:../local-cua-helper",
+    "dsh-im-bridge": "^1.4.0",
+    "dsh-ops-connector": "^0.9.0"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web",
+        "dsh-im-bridge",
+        "dsh-cua-helper"
+      ]
+    }
+  }
+}

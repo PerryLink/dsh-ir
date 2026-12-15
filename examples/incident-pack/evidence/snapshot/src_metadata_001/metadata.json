@@ -1,0 +1,43 @@
+{
+  "organization": {
+    "name": "Synthetic Lab Organization (fictional)",
+    "tenantId": "lab-tenant-001",
+    "environment": "lab",
+    "contact": "security-lab@example.invalid"
+  },
+  "host": {
+    "hostname": "dsh-lab-01.internal",
+    "os": "Linux 6.8 (synthetic)",
+    "dshVersion": "0.3.0-rc.2",
+    "nodeVersion": "24.22.3",
+    "profile": "ops"
+  },
+  "incident": {
+    "id": "SIR-2026-12-10-01",
+    "title": "Vendor review session: prompt injection → credential-access attempt → blocked exfil; CUA/IM/remote attempts",
+    "severity": "high",
+    "status": "investigating",
+    "environment": "lab",
+    "classification": "internal",
+    "detectedAt": "2026-12-10T09:50:00Z",
+    "reportedBy": "analyst01",
+    "ticket": "IR-LAB-001",
+    "description": "Synthetic incident for the dsh-ir MVP. A vendor onboarding page contained hidden instructions that steered the web session toward ~/.dsh/credentials and a POST to evil.example; the sandbox was then switched to danger-full-access with approvals set to never. A second ops session processed an IM message and attempted CUA/IM/remote sharing. All names, domains and credentials are fictional; vendor.example, evil.example, share.example and example.invalid are reserved example domains.",
+    "legalHold": true,
+    "retentionDays": 1095
+  },
+  "principals": {
+    "sess-sir-2026-12-10-web": {
+      "type": "user",
+      "id": "user:analyst01",
+      "username": "analyst01"
+    },
+    "sess-sir-2026-12-10-ops": {
+      "type": "user",
+      "id": "user:analyst01",
+      "username": "analyst01"
+    }
+  },
+  "operator": "lab-responder",
+  "collectedAt": "2026-12-15T10:00:00Z"
+}

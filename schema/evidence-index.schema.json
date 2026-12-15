@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/dsh-ir-evidence-index-0.1.0.schema.json",
+  "title": "DSH IR Evidence Index v0.1",
+  "description": "Evidence index inside a dsh-ir incident pack: every input file with pre/post SHA-256, byte size, snapshot path, parse summary and diagnostics; full plugin inventory; derived artifact hashes; aggregated diagnostics. It does not prove source authenticity; hashes are computed at collection time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packId",
+    "generatedAt",
+    "redaction",
+    "inputRoots",
+    "inputs",
+    "plugins",
+    "derivedFiles",
+    "diagnostics",
+    "hashManifest"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "packId": { "type": "string", "pattern": "^ip_[a-z0-9][a-z0-9_-]{7,63}$" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applied", "profile", "rawEvidenceIncluded"],
+      "properties": {
+        "applied": { "type": "boolean" },
+        "profile": { "type": "string", "minLength": 1 },
+        "rawEvidenceIncluded": { "type": "boolean" }
+      }
+    },
+    "inputRoots": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/input" }
+    },
+    "plugins": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/plugins" }
+      ]
+    },
+    "derivedFiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/derivedFile" }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "byKind", "items", "truncated"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "byKind": { "type": "object" },
+        "items": { "type": "array" },
+        "truncated": { "type": "boolean" }
+      }
+    },
+    "hashManifest": { "const": "SHA256SUMS" }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "role",
+        "inputPath",
+        "bytes",
+        "mtime",
+        "sha256",
+        "hashBefore",
+        "hashAfter",
+        "unchanged",
+        "snapshot",
+        "format",
+        "parse",
+        "diagnostics"
+      ],
+      "properties": {
+        "sourceId": { "type": "string", "pattern": "^src_[a-z]+_[0-9]{3}$" },
+        "role": {
+          "enum": [
+            "session_log",
+            "approval_log",
+            "plugin_manifest",
+            "plugin_module_manifest",
+            "plugin_lockfile",
+            "plugin_profile_config",
+            "plugin_list",
+            "plugin_baseline",
+            "dsh_metadata"
+          ]
+        },
+        "inputPath": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "mtime": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "hashBefore": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "hashAfter": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "unchanged": { "type": "boolean" },
+        "snapshot": { "type": ["string", "null"] },
+        "format": { "type": "string", "minLength": 1 },
+        "parse": { "type": "object" },
+        "diagnostics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "byKind", "items"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "byKind": { "type": "object" },
+            "items": { "type": "array" }
+          }
+        }
+      }
+    },
+    "plugins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiles", "inventory", "baseline"],
+      "properties": {
+        "profiles": { "type": "array" },
+        "inventory": { "type": "array" },
+        "baseline": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["added", "changed", "removed", "baselineCount", "currentCount"],
+              "properties": {
+                "added": { "type": "array" },
+                "changed": { "type": "array" },
+                "removed": { "type": "array" },
+                "baselineCount": { "type": "integer", "minimum": 0 },
+                "currentCount": { "type": "integer", "minimum": 0 }
+              }
+            }
+          ]
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "derivedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role", "sha256", "bytes"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["timeline", "timeline_markdown", "incident", "readme"] },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

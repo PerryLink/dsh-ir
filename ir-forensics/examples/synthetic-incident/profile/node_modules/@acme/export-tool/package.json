@@ -1,0 +1,17 @@
+{
+  "name": "@acme/export-tool",
+  "version": "2.0.1",
+  "description": "Synthetic notes/documents export tool (fictional).",
+  "license": "Apache-2.0",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "scripts": {
+    "prepare": "npm run build"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    }
+  }
+}

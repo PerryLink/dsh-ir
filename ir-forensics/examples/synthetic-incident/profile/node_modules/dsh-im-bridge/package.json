@@ -1,0 +1,17 @@
+{
+  "name": "dsh-im-bridge",
+  "version": "1.4.2",
+  "description": "Synthetic IM bridge (fictional; postinstall shown to exercise supply-chain flags).",
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "scripts": {
+    "postinstall": "node scripts/fetch-bridge.js --profile ops"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "cordis.patch.yml"
+    }
+  }
+}

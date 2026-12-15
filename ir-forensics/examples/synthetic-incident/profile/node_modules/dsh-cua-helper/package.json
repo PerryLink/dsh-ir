@@ -1,0 +1,14 @@
+{
+  "name": "dsh-cua-helper",
+  "version": "0.3.0",
+  "description": "Synthetic local CUA helper (linked from file: path).",
+  "license": "MIT",
+  "engines": {
+    "dsh": ">=0.3.0-rc.1"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

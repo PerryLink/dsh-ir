@@ -50,7 +50,7 @@ test('export-audit: maps an incident pack to the enterprise audit-evidence schem
   assert.equal(bashCall.source.recordType, 'session_event')
   assert.equal(bashCall.source.recordId, 'sess-sir-2026-12-10-web#seq:20')
   assert.equal(bashCall.source.sourceSeq, 20)
-  assert.equal(bashCall.source.productVersion, '0.3.0-rc.2')
+  assert.equal(bashCall.source.productVersion, incident.sources.dshVersion)
   assert.equal(bashCall.tool.name, 'bash')
   assert.equal(bashCall.tool.sandboxMode, 'danger-full-access')
   assert.equal(bashCall.tool.approvalPolicy, 'never')

@@ -1,5 +1,7 @@
 # 验证证据（2026-12-15）
 
+> **2026-12-17 复核（DSH `0.3.0-rc.3`）**：`npm test` 40/40 通过；`known-event-types.ts` 的 65 个已知事件类型与 rc.2 一致，`SESSION_FORMAT_VERSION` 仍为 4。本文其余数字/哈希为 2026-12-15 在 rc.2 上生成的合成示例记录，未重新生成。
+
 > 本文件记录 `dsh-ir` MVP 在本机的实际验证结果（非认证/非法证；示例为合成数据；未触碰真实 `~/.dsh` 或 `/home/yy/deepseek-harness`；未发布/未 push）。
 > 环境：WSL2 Linux，Node `v24.22.3`，工作目录 `04-build/dsh-gap-mvp-2026-12-15/ir-forensics/`；日期 2026-12-15（Asia/Shanghai）。
 > 注意：示例用临时签名密钥；`node tools/build-example.mjs` 重建会改变签名/SHA256SUMS，且若时间线策略/指标变更会改变 `headHash`。以下为本次生成的实测值。

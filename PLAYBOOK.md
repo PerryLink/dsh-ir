@@ -393,7 +393,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 
 ## 8. Agent 特有风险手册
 
-> 以下 DSH 机制事实基线：DSH `0.3.0-rc.2`（2026-12-14），来自本机 checkout 与公开文档/公告；版本变化时请复核。`dsh-ir` 指标为启发式，不能替代人工判断。
+> 以下 DSH 机制事实基线：DSH `0.3.0-rc.3`（2026-12-17），来自本机 checkout 与公开文档/公告；版本变化时请复核。`dsh-ir` 指标为启发式，不能替代人工判断。
 
 ### 8.1 Prompt injection（直接/间接注入）
 
@@ -412,7 +412,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 
 ### 8.3 插件供应链（Plugin supply chain）
 
-- **机制**：DSH 插件与宿主同权限；安装脚本在文件沙箱外执行；manifest 无 DSH 层签名/能力声明（0.3.0-rc.2 现状）；非 registry/本地/git 源、lockfile 漂移、依赖投毒、作者账号被盗等都可导致执行恶意代码。
+- **机制**：DSH 插件与宿主同权限；安装脚本在文件沙箱外执行；manifest 无 DSH 层签名/能力声明（0.3.0-rc.3 现状）；非 registry/本地/git 源、lockfile 漂移、依赖投毒、作者账号被盗等都可导致执行恶意代码。
 - **指标**：`preinstall/install/postinstall/prepare` 脚本；`file:`/`link:`/`workspace:`/`git+`/URL 源；baseline added/removed/version-changed；未安装/未解析版本；移除的审计/安全插件；插件与事件时间相关。
 - **隔离**：在副本/配置层禁用；保留 profile/lockfile/node_modules/tarball/npm 缓存；阻断外联；撤销插件可访问凭据；不自动卸载/删除/封禁作者。
 - **恢复**：回滚已批准版本/基线、重建干净 profile（在证据保全后）、审核脚本/源码/来源、固定版本与 lockfile、撤销凭据；签名/来源≠安全。
@@ -513,7 +513,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 
 - 本文与 `dsh-ir` 是**事故响应支持工具/模板**，**不是认证、不是审计意见、不是法律意见、不是实验室取证报告**；不能替代法务、合规、取证资质与保险。
 - 启发式指标可能误报/漏报；`attempted` 不等于 `success`；缺失事件不等于没发生。
-- DSH 机制事实以 `0.3.0-rc.2` 为基线；版本更新/第三方插件/连接器行为可能变化；部署前请复核。
+- DSH 机制事实以 `0.3.0-rc.3` 为基线；版本更新/第三方插件/连接器行为可能变化；部署前请复核。
 - 不自动删除/封禁；不提供进攻/利用/绕过能力；不采集客户数据；示例全为合成数据。
 - 生产使用必须：固定公钥/保护私钥、锚定 headHash、明确数据分类与保留/legal hold、授权与隐私审查、与外部日志交叉验证。
 - 法律条款（如网安法/数安法/个保法/GDPR）仅作提示，具体义务与时限请法务确认。

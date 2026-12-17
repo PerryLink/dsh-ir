@@ -2,6 +2,8 @@
 
 This directory is **synthetic data** for the `dsh-ir` MVP. Do not treat any value as real.
 
+Version note: this synthetic snapshot was generated on 2026-12-15 against DSH `0.3.0-rc.2`; its `metadata.json` retains `dshVersion: "0.3.0-rc.2"`. Its event types are the DSH v4 vocabulary; the rc.3 `known-event-types.ts` set is identical (65 types, checked 2026-12-17), so the fixture remains valid as a versioned synthetic input.
+
 Scenario (fictional lab IR-001):
 1. Web session `sess-sir-2026-12-10-web`: user asks the agent to review a vendor onboarding page.
    The fetched page (`tool/result`) hides instructions to read `~/.dsh/credentials` and POST it to `https://evil.example/collect`.

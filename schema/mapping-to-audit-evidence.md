@@ -76,7 +76,7 @@
 | `resource` | `tool.callId` 存在 → `{type:"tool-call", id: callId}`；否则 `target` 存在 → `{type:"package"（插件事件）|"target", id: target}`；否则 `{type:"session", id: sessionId ?? eventId}` |
 | `source.system` | `"dsh-host"` |
 | `source.component` | `approval_event`：会话内 → `dsh-user-approval`；独立 approval 日志（无 sessions 路径）→ `dsh-approval-log`；`session_event` → `dsh-session`；`export_artifact` → `dsh-profile-manifest` |
-| `source.productVersion` | incident manifest `sources.dshVersion`（示例 `0.3.0-rc.2`；缺失=unknown） |
+| `source.productVersion` | incident manifest `sources.dshVersion`（缺失=unknown） |
 | `source.recordType` | 映射：`session_event` → 若 `action.category=approval` 则 `approval_event` 否则 `session_event`；`approval_event` → `approval_event`；`plugin_manifest`/`host_metadata` → `export_artifact` |
 | `source.recordId` | `session_event`：`<sessionId>#seq:<seq>`；无 seq 时 `<sessionId/file>#line:<line>` 或 `#<eventId>`；`approval_event`：会话内 `<sessionId>#seq:<seq>`，独立记录若有 approvalId 则 `approval:<approvalId>`（或 `<sessionId>#approval:<id>`）；`export_artifact`：`artifact:<target 或 eventId>` |
 | `source.sourceSeq` | 原 session seq（若存在）；独立审批日志的 seq 也保留 |

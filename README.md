@@ -4,7 +4,7 @@
 
 
 > **状态（2026-12-15）**：本地 MVP，**未发布、未 push**；GitHub/npm 均未发布。示例全为合成数据。
-> **基线**：DSH `0.3.0-rc.2`（2026-12-14，事件词汇/格式对照本机 checkout 与本仓合成样本）；Node `24.22.3` 实测（要求 `>=22.19`，`.jsonl.zstd` 依赖 Node 内置 zstd）；零 npm 依赖。
+> **基线**：DSH `0.3.0-rc.3`（2026-12-17，本机 checkout `d87fa15ef2`；事件词汇/格式对照与合成样本）；Node `24.22.3` 实测（要求 `>=22.19`，`.jsonl.zstd` 依赖 Node 内置 zstd）；零 npm 依赖。
 > **一句话**：把 DSH 事故现场（**会话 JSONL/.zstd + approval 日志 + 插件清单/版本 + 元数据**）只读采集为**可验证 incident pack**（时间线 + 证据索引 + SHA-256 清单 + 哈希链 + Ed25519），配套 **Agent 专项 IR Playbook**，并可**映射/导出到企业审计证据 schema**。
 > **边界（重要）**：本仓是**事故响应支持工具/模板**，**非认证、非法证**（not a certification, not legal evidence；不是等保/ISO/SOC 2 结论、不是审计意见/实验室报告）；**不自动删除、不自动封禁、不自动隔离**；不接真实生产环境、**不碰真实 `~/.dsh`**（示例/测试全在合成样本与 `mktemp` 临时目录）；**不发布/不 push**。
 
@@ -120,12 +120,13 @@ node bin/dsh-ir.mjs verify <pack> --pubkey /secure/keys/dsh-ir/dsh-ir-ed25519.pu
 ## 4. 输入格式（全部显式传入）
 
 ### 4.1 DSH 会话 JSONL / `.jsonl.zstd`
-DSH v4 物理格式（`0.3.0-rc.2`，本机 checkout 与合成样本对照）：
+DSH v4 物理格式（`0.3.0-rc.3`，本机 checkout 与合成样本对照）：
 - 第 1 行 header：`{"type":"session","version":4,"id":"...","createdAt":<epoch ms>,"cwd":"...","isSeeded":false,"delegationDepth":0,"agentPreset"?:"...","parentSession"?:"...","origin"?:"subagent|side|rewind"}`。
 - 后续每行事件：`{"type":"<known event>","seq":<0-based>,"time":<epoch ms>,"data":{...},"ignorable"?:true}`。
 - `.jsonl.zstd`：DSH 的 Zstandard frame 日志（可多 frame 拼接）；用 Node 内置 zstd 解码（`>=22.19`，实测 24.22.3）；失败给明确错误。
 - 容错：malformed/缺 header/seq gap/duplicate/out-of-order/缺 time/未知事件类型（是否 `ignorable`）都保留为诊断，不崩溃、不自动修复；`timeline` 保留来源物理行号、seq、`rawSha256`。
-- 已知事件词汇（`0.3.0-rc.2`）：含 `approval/asked|decided|policy`、`tool/call|result`、`permission/preset`、`sandbox/mode`、`user/assistant/system/developer/message`、`turn/*`、`step/*`、`hook/*`、`subagent/*`、`team/*`、`job/*`、`schedule/change`、`cua/*`（插件/新面走未知事件）等；未知事件保留但不解释。
+- 已知事件词汇（`0.3.0-rc.3`，65 项）：含 `approval/asked|decided|policy`、`tool/call|result`、`permission/preset`、`sandbox/mode`、`user/assistant/system/developer/message`、`turn/*`、`step/*`、`hook/*`、`subagent/*`、`team/*`、`job/*`、`schedule/change`、`workspace/*` 等；`cua/*`、`im/*`、`liveshare/*` 等扩展/插件事件不在核心已知集合内，按未知事件保留但不解释。
+- **版本复核（2026-12-17）**：rc.3 `known-event-types.ts` 的 65 个类型与本仓 `KNOWN_SESSION_EVENT_TYPES` 逐项一致，`SESSION_FORMAT_VERSION` 仍为 4；本次只核对了已知事件类型集合与 v4 格式，**未逐一验证每个事件在 rc.3 的字段/语义变化**。`examples/` 中的合成样本保留 2026-12-15 的 `0.3.0-rc.2` 元数据；导出时由 manifest `sources.dshVersion` 原样映射。
 
 ### 4.2 Approval 日志（`--approval-log`，可选）
 JSONL，接受三种行（schema：`schema/approval-log.schema.json`）：
@@ -243,7 +244,7 @@ npm test                    # node --test tests/*.test.mjs
 npm run verify              # verify 示例 + verify-audit 示例 + 全测试
 ```
 
-本轮实测（2026-12-15，WSL Linux，Node `v24.22.3`）：**40/40 通过**（见 `docs/VERIFICATION-2026-12-15.md` 获取实际数字/输出；若重建示例，headHash 变化但测试不依赖签名值）。覆盖：
+本轮复核（2026-12-17，WSL Linux，Node `v24.22.3`，DSH checkout `0.3.0-rc.3`）：**40/40 通过**；2026-12-15 首次实测同为 40/40（见 `docs/VERIFICATION-2026-12-15.md` 获取首次实测数字/输出；若重建示例，headHash 变化但测试不依赖签名值）。覆盖：
 
 | 测试文件 | 覆盖 |
 |---|---|
@@ -277,7 +278,7 @@ npm run verify              # verify 示例 + verify-audit 示例 + 全测试
 1. **启发式检测**：注入/外发/供应链/CUA/IM/远程/密钥均为模式/行为指标，可能误报（安全文档/测试/合法运维）与漏报（混淆/缺失事件）；未做基准评测/真实攻击样本验证；不替代人工分析。
 2. **源日志不可信**：DSH 会话 JSONL 为应用层追加、非密码学保护；链/签名仅覆盖采集后；未实现 WORM/外部锚定/可信时间戳。
 3. **采集范围**：不采集 dsh-ee 控制面审计、EDR、网络抓包、代理/DNS、IdP/设备、IM 平台、CUA 截图/录屏、插件 tarball/npm 日志、磁盘/内存；需外部补充；`evidenceGaps` 明示缺口。
-4. **事件解释**：基于 DSH `0.3.0-rc.2` 已知词汇；未知/插件/未来事件按原始摘要保留但不解释；`cua/*`、`im/*`、`liveshare/*` 等事件名/字段可能随版本变化。
+4. **事件解释**：基于 DSH `0.3.0-rc.3` 已知词汇；未知/插件/未来事件按原始摘要保留但不解释；`cua/*`、`im/*`、`liveshare/*` 等事件名/字段可能随版本变化。
 5. **审批语义**：DSH 审批 log-only、allowed-once、无跨回合授权存储/撤销、不记录作答者、不携带参数；`pending` 也可能来自崩溃/截断；`decidedBy` 多数字段缺失。
 6. **插件清单**：仅覆盖传入的 profile/`node_modules` 顶层；不解析 `.pnpm` 内部/全局包/传递依赖全图；不审源码/脚本内容（只预览+哈希）；不执行安装脚本；baseline 对比需人工提供可信基线；签名/来源≠安全。
 7. **Enterprise 兼容**：依赖 sibling `dsh-ee-audit-evidence` v0.1.0 schema/mapping；schema 升级需同步；不覆盖 dsh-ee 控制面；`tool.plugin/extension/version` 等字段未映射；`controlCoverage` 仅 AUD-01/02/03 子集；未验证 OTel/SIEM 导出。
@@ -311,6 +312,6 @@ ir-forensics/
   docs/VERIFICATION-2026-12-15.md
 ```
 
-**致谢/来源**：链/签名配方、`json-schema-lite` 与 `audit-evidence-pack` schema 复用/对齐 sibling `dsh-ee-audit-evidence`（同作者）；DSH 已知事件词汇/格式对照 `deepseek-harness` `0.3.0-rc.2` 源码与合成样本；市场数据来自 2026-12-15 GitHub/npm/网页公开检索（见 `MARKET-2026-12-15.md`）。
+**致谢/来源**：链/签名配方、`json-schema-lite` 与 `audit-evidence-pack` schema 复用/对齐 sibling `dsh-ee-audit-evidence`（同作者）；DSH 已知事件词汇/格式对照 `deepseek-harness` `0.3.0-rc.3`（commit `d87fa15ef2`）源码与合成样本；市场数据来自 2026-12-15 GitHub/npm/网页公开检索（见 `MARKET-2026-12-15.md`）。
 
 **License**：Apache-2.0（见 [LICENSE](LICENSE)）。

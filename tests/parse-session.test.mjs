@@ -70,7 +70,9 @@ test('missing time falls back cleanly and is reported', () => {
   assert.ok(parsed.diagnostics.some((d) => d.kind === 'time-missing'))
 })
 
-test('known event vocabulary matches DSH 0.3.0-rc.2 core set', () => {
+test('known event vocabulary matches DSH 0.3.0-rc.3 core set', () => {
+  // The rc.3 known-event-types.ts set has 65 entries, identical to rc.2's set (checked 2026-12-17).
+  assert.equal(KNOWN_SESSION_EVENT_TYPES.size, 65)
   assert.ok(KNOWN_SESSION_EVENT_TYPES.has('approval/asked'))
   assert.ok(KNOWN_SESSION_EVENT_TYPES.has('approval/decided'))
   assert.ok(KNOWN_SESSION_EVENT_TYPES.has('tool/call'))

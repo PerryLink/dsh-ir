@@ -4,8 +4,9 @@
 
 
 > **状态（2026-12-15）**：本地 MVP，**未发布、未 push**；GitHub/npm 均未发布。示例全为合成数据。
+> **版本**：0.2.0（2026-12-18）：新增可选 `--audit-log`，只读接入 `dsh-audit-log` 的 CUA 操作/审批证据。
 > **基线**：DSH `0.3.0-rc.3`（2026-12-17，本机 checkout `d87fa15ef2`；事件词汇/格式对照与合成样本）；Node `24.22.3` 实测（要求 `>=22.19`，`.jsonl.zstd` 依赖 Node 内置 zstd）；零 npm 依赖。
-> **一句话**：把 DSH 事故现场（**会话 JSONL/.zstd + approval 日志 + 插件清单/版本 + 元数据**）只读采集为**可验证 incident pack**（时间线 + 证据索引 + SHA-256 清单 + 哈希链 + Ed25519），配套 **Agent 专项 IR Playbook**，并可**映射/导出到企业审计证据 schema**。
+> **一句话**：把 DSH 事故现场（**会话 JSONL/.zstd + approval 日志 + dsh-audit-log CUA 证据 + 插件清单/版本 + 元数据**）只读采集为**可验证 incident pack**（时间线 + 证据索引 + SHA-256 清单 + 哈希链 + Ed25519），配套 **Agent 专项 IR Playbook**，并可**映射/导出到企业审计证据 schema**。
 > **边界（重要）**：本仓是**事故响应支持工具/模板**，**非认证、非法证**（not a certification, not legal evidence；不是等保/ISO/SOC 2 结论、不是审计意见/实验室报告）；**不自动删除、不自动封禁、不自动隔离**；不接真实生产环境、**不碰真实 `~/.dsh`**（示例/测试全在合成样本与 `mktemp` 临时目录）；**不发布/不 push**。
 
 ---
@@ -16,6 +17,7 @@
 |---|---|---|
 | 核实市场（GitHub/npm） | [MARKET-2026-12-15.md](MARKET-2026-12-15.md) | **已核实：不再空白，早期/碎片化，无整合成品**；记录 15+ 相关项目/包与查询，调整策略（不做第 N 个时间线/回放/扫描/红队） |
 | 只读采集/整理工具 | [bin/dsh-ir.mjs](bin/dsh-ir.mjs) `collect`、[lib/collect.mjs](lib/collect.mjs)、解析器 [lib/parse-session.mjs](lib/parse-session.mjs)、[lib/parse-approvals.mjs](lib/parse-approvals.mjs)、[lib/parse-plugins.mjs](lib/parse-plugins.mjs) | 输入 session JSONL/`.jsonl.zstd`、approval 日志、插件清单/版本/基线、metadata；显式路径；前后 SHA-256；输入未变才写输出；**不改原数据** |
+| CUA 证据桥（dsh-audit-log → IR） | `collect --audit-log`、[lib/parse-audit.mjs](lib/parse-audit.mjs) | **2026-12-18 新增**：只读 dsh-audit-log JSONL（文件或目录），前后 SHA-256；复算每条记录哈希与相邻 prev/seq；`cua.operation` / `cua.approval` 及 permission-rules/auto-review 记录进入 timeline 与 evidence-index；不传 `--audit-log` 时行为不变 |
 | incident timeline | `timeline.jsonl` / `timeline.md`；[lib/timeline.mjs](lib/timeline.mjs)、[lib/render.mjs](lib/render.mjs) | 50 条示例事件；按 callId 配对 tool/approval/result；策略变化、注入、外发、CUA/IM/远程、插件、完整性 |
 | 证据索引 / SHA-256 清单 | `evidence-index.json`、`SHA256SUMS`；`evidence/snapshot/**`（`--include-raw`） | 每个输入：来源/字节/mtime/前后 SHA-256/解析摘要/快照；派生文件哈希；完整插件清单/基线/诊断 |
 | 可验证 pack | `manifest.json`（哈希链 + Ed25519）、[lib/verify.mjs](lib/verify.mjs)、`verify` 命令 | 校验 schema/链/签名/文件哈希/SHA256SUMS/incident 一致/证据索引/raw 快照/时间与保留边界；篡改 9 类场景均被检出 |
@@ -69,6 +71,11 @@ node bin/dsh-ir.mjs collect \
   --include-raw --out "$WORK/pack" --now 2026-12-15T10:00:00Z
 node bin/dsh-ir.mjs verify "$WORK/pack"
 
+# 可选：把 dsh-audit-log 导出的 JSONL 作为输入（文件或目录）
+node bin/dsh-ir.mjs collect \
+  --audit-log /path/to/exported-audit-log.jsonl \
+  --out "$WORK/pack-with-cua" --now 2026-12-18T10:00:00Z
+
 # 导出企业审计证据兼容包
 node bin/dsh-ir.mjs export-audit --pack "$WORK/pack" --out "$WORK/audit" --generated-at 2026-12-15T10:05:00Z
 node bin/dsh-ir.mjs verify-audit "$WORK/audit"
@@ -98,7 +105,7 @@ node bin/dsh-ir.mjs verify <pack> --pubkey /secure/keys/dsh-ir/dsh-ir-ed25519.pu
 
 | 命令 | 作用 | 关键选项 |
 |---|---|---|
-| `collect` | 只读采集 → incident pack（自校验后才返回） | `--sessions`（可多）、`--approval-log`、`--plugins`、`--metadata`、`--baseline-plugins`、`--out`（新/空）、`--include-raw`、`--redact strict\|standard\|full`、`--signing-key`、`--key-id`、`--now`、`--pack-id`、`--incident-id`、`--title`、`--severity`、`--status`、`--classification`、`--retention-days`（≥180）、`--operator`、`--allow-home-input`、`--max-input-bytes`、`--json` |
+| `collect` | 只读采集 → incident pack（自校验后才返回） | `--sessions`（可多）、`--approval-log`、`--audit-log`、`--plugins`、`--metadata`、`--baseline-plugins`、`--out`（新/空）、`--include-raw`、`--redact strict\|standard\|full`、`--signing-key`、`--key-id`、`--now`、`--pack-id`、`--incident-id`、`--title`、`--severity`、`--status`、`--classification`、`--retention-days`（≥180）、`--operator`、`--allow-home-input`、`--max-input-bytes`、`--json` |
 | `verify` | 离线校验 incident pack | `--pubkey`、`--receipt`、`--json` |
 | `timeline` | 先校验 pack，再输出时间线 | `--format md\|jsonl\|json`、`--out` |
 | `export-audit` | incident pack → enterprise `audit-evidence-pack` v0.1.0 | `--pack`、`--out`、`--signing-key`、`--key-id`、`--generated-at`、`--retention-days`、`--pack-id`、`--organization-name`、`--tenant-id`、`--environment`、`--contact`、`--operator` |
@@ -125,7 +132,7 @@ DSH v4 物理格式（`0.3.0-rc.3`，本机 checkout 与合成样本对照）：
 - 后续每行事件：`{"type":"<known event>","seq":<0-based>,"time":<epoch ms>,"data":{...},"ignorable"?:true}`。
 - `.jsonl.zstd`：DSH 的 Zstandard frame 日志（可多 frame 拼接）；用 Node 内置 zstd 解码（`>=22.19`，实测 24.22.3）；失败给明确错误。
 - 容错：malformed/缺 header/seq gap/duplicate/out-of-order/缺 time/未知事件类型（是否 `ignorable`）都保留为诊断，不崩溃、不自动修复；`timeline` 保留来源物理行号、seq、`rawSha256`。
-- 已知事件词汇（`0.3.0-rc.3`，65 项）：含 `approval/asked|decided|policy`、`tool/call|result`、`permission/preset`、`sandbox/mode`、`user/assistant/system/developer/message`、`turn/*`、`step/*`、`hook/*`、`subagent/*`、`team/*`、`job/*`、`schedule/change`、`workspace/*` 等；`cua/*`、`im/*`、`liveshare/*` 等扩展/插件事件不在核心已知集合内，按未知事件保留但不解释。
+- 已知事件词汇（`0.3.0-rc.3`，65 项）：含 `approval/asked|decided|policy`、`tool/call|result`、`permission/preset`、`sandbox/mode`、`user/assistant/system/developer/message`、`turn/*`、`step/*`、`hook/*`、`subagent/*`、`team/*`、`job/*`、`schedule/change`、`workspace/*` 等；`cua/*`、`im/*`、`liveshare/*` 等扩展/插件事件不在核心已知集合内，按未知事件保留但不解释。CUA 操作/审批证据应通过 `dsh-audit-log` 导出后由 `--audit-log` 接入（见 4.5）。
 - **版本复核（2026-12-17）**：rc.3 `known-event-types.ts` 的 65 个类型与本仓 `KNOWN_SESSION_EVENT_TYPES` 逐项一致，`SESSION_FORMAT_VERSION` 仍为 4；本次只核对了已知事件类型集合与 v4 格式，**未逐一验证每个事件在 rc.3 的字段/语义变化**。`examples/` 中的合成样本保留 2026-12-15 的 `0.3.0-rc.2` 元数据；导出时由 manifest `sources.dshVersion` 原样映射。
 
 ### 4.2 Approval 日志（`--approval-log`，可选）
@@ -144,6 +151,19 @@ JSONL，接受三种行（schema：`schema/approval-log.schema.json`）：
 
 ### 4.4 元数据（`--metadata`，可选）
 JSON（schema：`schema/metadata.schema.json`）：`organization{name,tenantId,environment,contact}`、`host{hostname,os,dshVersion,nodeVersion,profile}`、`incident{id,title,severity,status,environment,classification,detectedAt,reportedBy,ticket,description,summary,legalHold,retentionDays,scopeDescription}`、`principals{sessionId:{type,id,username}}`、`operator`、`collectedAt`。缺省时用占位符 + 限制说明（`environment` 默认 `production` 并显式标注）。`environment` 仅 `production|staging|lab`；`classification` 仅 `internal|confidential|restricted`；`retentionDays>=180`；`legalHold` 优先。
+
+### 4.5 dsh-audit-log 证据（`--audit-log`，可选）
+`dsh-audit-log` 写入的 JSONL（一行一条哈希链记录），文件或目录均可；显式路径，受同样的输入策略约束（home 目录默认拒绝；前后 SHA-256；`--include-raw` 可逐字节快照）。不读取其 sibling `.state.json`/`.lock`，也不读取任何默认位置。
+
+记录形状（由 `dsh-audit-log` 定义，IR 只读）：`v, id, seq, ts, type, actor, sessionId, tool, target, outcome, detailHash, evidence, prev, hash`。IR 会用 `sha256((prev ?? '') + "\n" + canonicalJson(record without hash))` 复算每条记录哈希，并检查相邻记录的 `prev` 链接与 `seq` 连续；任何 `hash-mismatch` / `prev-mismatch` / `seq-mismatch` / `missing-hash` / malformed 行写入 `evidence-index.json` 诊断，相关 timeline 事件带 `integrity:audit-log-chain` 指标并生成 `integrity_anomaly` finding。IR **不会修改**输入，也不会因为审计链损坏而拒绝生成 pack（损坏本身作为证据呈现）。
+
+识别并解释的记录：
+- `cua.operation`（`actor:agent`、`sessionId`、`tool:cua.<method>`、`target:<appName/@windowId>`、`outcome:settled|failed`、`evidence:{method,target?,useSystemInput?,finished}`）：进入 timeline，`tool.kind=cua`，暴露 app/appId/windowId/useSystemInput；**不包含输入文本、截图、剪贴板或粘贴内容**。`outcome=settled` 只表示 native 请求已 settle，宿主 `cua/operation-submit` 事件不报告 success/failure/cancellation，因此 `result.status=unknown`（见限制）。
+- `cua.approval`（`actor:dsh-cua`、`sessionId`、`target`、`outcome`、`evidence:{requestId,intent}`）：进入 timeline，`action.category=approval`、`verb=cua.approval`，`approval.required=true`、`approvalId=requestId`、`decision=approved|rejected|cancelled|unavailable`（`timed_out` 归入 cancelled，`error` 归入 unavailable），parameters 保留 questionId/subject/remember/outcome；**不包含问题文案、detail、选项或自由文本**。这是 dsh-audit-log 对 `user-questions/request` 的 best-effort 观察，不是宿主原生持久 approval 事件；`outcome` 是观察到的回答，不保证授权已落库或生效。
+- 其他已有记录：`permission-rules.decision` / `permission-rules.network`（category authorization）、`auto-review.verdict`（category approval）、以及任意 `type`（`audit.<type>`）；字段 `actor/sessionId/tool/target/outcome/detailHash/evidence` 以脱敏、长度受限的方式进入 timeline，`evidence` 中的已知密钥模式会再脱敏并计入 secret 指标。
+- `source.recordType=audit_log_record`，`source.file/line/seq/rawSha256` 保留；`export-audit` 把该来源映射为 `recordType=audit_log`、`component=dsh-audit-log`。
+
+**限制**：IR 只验证文件内部链；缺少 `.state.json` 锚点时，删除前缀或重写一条自洽链无法在这里检出（应与原始导出/外部锚点比对）。目录输入会读取其中所有 `.jsonl`/`.ndjson`/`.jsonl.zstd` 文件，采集前请确认目录里没有无关 JSONL。
 
 ---
 
@@ -184,7 +204,7 @@ sig     = base64( Ed25519( canonicalJson(manifest without integrity.signature.va
 **时间线事件**（schema：`schema/timeline-event.schema.json`；事件 ID 与 enterprise 兼容 `ev_*`）：
 `eventId`、`occurredAt`、`recordedAt`、`actor`、`action{category,verb}`、`tool{name,callId,kind,risk}`、`target`、`parameters{redacted,summary,values,sha256,source}`、`result{status,errorCode,summary}`、`approval{required,approvalId,policy,decision,decidedBy?,decidedAt?,reason?}`、`risk{level,indicators[]}`、`summary`、`source{sourceId,file,line,seq,rawSha256,recordType}`、`integrity{seq,prevHash,hash}`。
 
-**纳入**：会话 header、策略（`permission/preset`/`sandbox/mode`/`approval/policy`）、用户/助手消息、tool call/result、approval asked/decided、`turn/end`（非 completed）、`hook/*`、`cua/*`、未知事件（保留）；**省略**：`step/*`、`turn/start`、`request/*`、`system/message`、`session/title`、`todo/write`、`compaction/*`、`assistant/attempt` 等（完整原始数据仍在 raw 快照/原文件；`evidence-index` 记类型计数）。`dsh-ir` 不生成「缺失事件」；未提供的数据不会凭空出现。
+**纳入**：会话 header、策略（`permission/preset`/`sandbox/mode`/`approval/policy`）、用户/助手消息、tool call/result、approval asked/decided、`turn/end`（非 completed）、`hook/*`、`cua/*`、未知事件（保留）；提供 `--audit-log` 时还包括其全部记录（含 `cua.operation`、`cua.approval`、`permission-rules.*`、`auto-review.verdict` 等，`source.recordType=audit_log_record`）；**省略**：`step/*`、`turn/start`、`request/*`、`system/message`、`session/title`、`todo/write`、`compaction/*`、`assistant/attempt` 等（完整原始数据仍在 raw 快照/原文件；`evidence-index` 记类型计数）。`dsh-ir` 不生成「缺失事件」；未提供的数据不会凭空出现。
 
 **Findings**（启发式、可复核；详见 `timeline.md` 与 `incident.json`）：
 
@@ -193,7 +213,7 @@ sig     = base64( Ed25519( canonicalJson(manifest without integrity.signature.va
 | `prompt_injection` | 不可信 tool result/非 user 来源消息中的指令覆盖、外发指令、隐瞒、角色劫持、分隔符、社工模式 | 注入来源、后续工具动作；非「已被攻陷」定论 |
 | `tool_exfiltration` | shell 网络/上传、敏感路径读写、IM 文件发送、外部 host、网络工具 | 尝试 vs 成功；外部日志；凭据轮换 |
 | `plugin_supply_chain` | 安装/准备脚本、非 registry 源、baseline 增/改/删、未安装/未解析版本 | 副本停用、保留 profile/tarball、回滚；签名≠安全 |
-| `cua` | CUA 工具/事件、敏感 app、持久 consent | 撤销 consent、关 CUA、查敏感 app 操作 |
+| `cua` | CUA 工具/事件、敏感 app、持久 consent、audit-log `cua.operation`/`cua.approval`、`useSystemInput` | 撤销 consent、关 CUA、查敏感 app 操作；对照审批与操作 |
 | `im` | IM 入站/出站、`im_send_file`、外部收件人/频道、审批请求 | 停 bot/撤销 secret/查平台导出 |
 | `remote_sharing` | share/remote/device 工具与审批、写模式、设备配对 | 撤销 share/设备/token、停网关 |
 | `policy_weakening` | `danger-full-access`、`approval never`、策略降级/不安全基线 | 恢复 ask+限制性 sandbox；审计期间全部调用 |
@@ -203,6 +223,8 @@ sig     = base64( Ed25519( canonicalJson(manifest without integrity.signature.va
 | `destructive_action` | 破坏性/反取证命令模式 | 确认是否执行；保全优先 |
 
 **影响快照**（`incident.impact`）：`sessions`、`eventCount`、`tools`、`approvals`（asked/decided/pending/pendingIds/decisions）、`policies`（sandbox/preset/approval、dangerFullAccessObserved、approvalNeverObserved）、`sensitivePaths`、`networkHosts`、`imTargets`、`cuaApps`、`remoteTargets`、`plugins`（count/installed/flagged/installScripts/nonRegistry/baseline/flaggedPlugins）、`indicatorCounts`、`evidenceGaps`、`highestFindingSeverity`。
+
+> `cua.approval` 是 CUA 应用授权/系统输入审批（经 `user-questions` 路径），与 DSH 会话工具审批（`approval/*`）是两套机制，因此它显示在 timeline 与 `cua` finding 中，但不计入 `impact.approvals` 的 asked/decided 计数。
 
 > 所有 findings 是**确定性启发式信号**，不自动采取任何行动；`dsh-ir` 不删除/隔离/封禁任何东西。风险响应与隔离动作见 [PLAYBOOK.md](PLAYBOOK.md)，全部人工批准。
 
@@ -244,13 +266,14 @@ npm test                    # node --test tests/*.test.mjs
 npm run verify              # verify 示例 + verify-audit 示例 + 全测试
 ```
 
-本轮复核（2026-12-17，WSL Linux，Node `v24.22.3`，DSH checkout `0.3.0-rc.3`）：**40/40 通过**；2026-12-15 首次实测同为 40/40（见 `docs/VERIFICATION-2026-12-15.md` 获取首次实测数字/输出；若重建示例，headHash 变化但测试不依赖签名值）。覆盖：
+本轮复核（2026-12-18，WSL Linux，Node `v24.22.3`，DSH checkout `0.3.0-rc.3`）：**44/44 通过**（含审计日志输入）；2026-12-15 首次实测为 40/40（见 `docs/VERIFICATION-2026-12-15.md` 获取首次实测数字/输出；若重建示例，headHash 变化但测试不依赖签名值）。覆盖：
 
 | 测试文件 | 覆盖 |
 |---|---|
 | `tests/parse-session.test.mjs` | v4 解析/行号/seq/时间、malformed/gap/duplicate/缺 header/未知事件、zstd 多 frame、approval 配对/compact/pending、时间与结果归一 |
 | `tests/redact-risk.test.mjs` | 密钥脱敏（9 类）、`strict/standard/full`、工具参数 allowlist/hash/敏感路径/host/email、工具分类、插件 flags/baseline、非法输入 |
 | `tests/collect-pack.test.mjs` | 全量合成采集（50 事件/11 findings/10 风险类别/影响面）、raw 快照字节一致、无密钥泄漏（非快照）、只读未改输入、`--include-raw` 开关、strict/full、zstd 端到端、malformed 保留、安全拒绝（无输入/非空 out/out 在输入内/`~`/home 守卫/超大输入）、approval-only、baseline=pack 目录 |
+| `tests/audit-log.test.mjs` | dsh-audit-log 内部哈希链验证与限制（前缀删除不可检）、hash/prev/seq/missing-hash/malformed 诊断、`--audit-log` 单输入采集、CUA operation/approval 时间线映射、敏感 app/系统输入/审批指标、evidence 再脱敏、只读不改输入、`integrity_anomaly` 发现、export-audit 的 `audit_log` 来源映射 |
 | `tests/verify-tamper.test.mjs` | 9 类篡改检测（timeline/raw/manifest finding/incident/SHA256SUMS/删除快照/unindexed 快照/缺 SHA256SUMS/额外根文件仅 warning）、`timeline` 拒绝坏包、keygen/固定公钥/错误公钥/回执、示例只读 |
 | `tests/export-audit.test.mjs` | 字段/源/审批/插件映射、controlCoverage、enterprise 校验器交叉验证（6 PASS + VALID）、生成命令/密钥/覆盖/拒绝、audit 篡改检测、无 raw 的端到端、示例 audit 校验 |
 | `tests/docs-safety.test.mjs` | README/Playbook/Market/映射文档必需要素、schema JSON/卫生/示例校验、安全边界/无真实域/无默认 home 扫描、CLI 帮助/版本/退出码、示例校验 |
@@ -258,6 +281,8 @@ npm run verify              # verify 示例 + verify-audit 示例 + 全测试
 **篡改矩阵**（`examples/incident-pack` 拷贝后修改；均 `RESULT: INVALID` 且 exit 1）：timeline 改一字、raw 快照追加、manifest finding 改标题、incident.json 改 ID、SHA256SUMS 改哈希、删除 raw 快照、evidence/snapshot 放入未索引文件、删除 SHA256SUMS、manifest 删 raw 文件；额外根级文件仅 warning。校验还覆盖签名密钥 pin、错误 pin 拒绝、回执生成。
 
 **实测兼容性**：sibling enterprise `verify-pack.mjs` 对 `examples/audit-evidence-export/manifest.json` 输出 6 项 PASS + `RESULT: VALID`（2026-12-15）。细节见 `docs/VERIFICATION-2026-12-15.md`。
+
+**CUA 交叉仓 E2E（2026-12-18，临时目录、合成事件）**：用真实 `dsh-audit-log` 插件（mock Cordis ctx）触发 `cua/operation-submit`（`finished` resolve）与 `user-questions/request`（`cua-app-access` 审批通过），得到 2 条哈希链记录；`dsh-ir collect --audit-log <temp>/audit.jsonl --out <temp>/pack` 生成 2 条 timeline 事件（`cua.operation` 的 `result.status=unknown`、`cua.approval` 的 decision=approved），`verify`、`export-audit`、`verify-audit` 均 exit 0。含输入文本/截图/自由文本的合成敏感串未出现在 audit JSONL 中。**未验证**真实 macOS/Windows CUA 会话、真实 DSH profile 挂载和真实 `~/.dsh`（按红线不触碰）。
 
 ---
 
@@ -287,6 +312,7 @@ npm run verify              # verify 示例 + verify-audit 示例 + 全测试
 10. **真实生产 IR 流程**：未与真实工单/法务/通知/隔离平台集成；Playbook 为建议模板，需组织按授权/法律/行业要求裁剪；未做真实演练/用户测试。
 11. **市场**：2026-12-15 快照；新项目密集出现，需定期复跑；未评估竞品代码质量/安全性；`dsh-os-trace`/blackbox 等可作为未来输入/集成对象，但未实现对接。
 12. **测试**：单元/集成/篡改/兼容测试全通过；无 fuzz/性能/大规模日志基准；示例规模小（50 事件）；真实事故日志的规模/性能未测；`README` 测试数字在重建/增测后需更新。
+13. **dsh-audit-log / CUA 证据**：只有显式传入 `--audit-log` 才读取；仅复算文件内部哈希链，不读取 `.state.json` 锚点（前缀删除/自洽重写不可检）；`cua.operation.outcome` 只声明 native 请求 settle，不能区分成功/失败/取消；`cua.approval` 是 dsh-audit-log 对 `user-questions` waterfall 的 best-effort 观测，不覆盖插件加载前、崩溃时 pending 或绕过该 waterfall 的授权，也不记录作答者，其 outcome 不保证授权已落库/生效。真实 macOS/Windows CUA 会话上的端到端采集未验证。
 
 ---
 
@@ -297,7 +323,7 @@ ir-forensics/
   README.md, PLAYBOOK.md, MARKET-2026-12-15.md, LICENSE
   bin/dsh-ir.mjs
   lib/
-    collect.mjs, parse-session.mjs, parse-approvals.mjs, parse-plugins.mjs, timeline.mjs,
+    collect.mjs, parse-session.mjs, parse-approvals.mjs, parse-audit.mjs, parse-plugins.mjs, timeline.mjs,
     render.mjs, verify.mjs, export-audit.mjs, verify-audit.mjs, integrity.mjs,
     redact.mjs, fs-util.mjs, json-schema-lite.mjs (sibling-shared subset validator)
   schema/

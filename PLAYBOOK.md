@@ -1,4 +1,4 @@
-# DSH Agent 事件响应与取证 Playbook（v0.1）
+# DSH Agent 事件响应与取证 Playbook（v0.2）
 
 > **定位**：面向 DeepSeek Harness（DSH）0.2.x/0.3.x 团队部署的 **Agent 安全事件响应与只读取证** 操作手册，配套本仓 `dsh-ir` 采集/验证工具。
 > **边界（先读）**：
@@ -56,7 +56,7 @@
 - [ ] 建工单：事件编号、发现时间（UTC）、报告人、初步描述、严重度（暂定）。
 - [ ] **让操作者停止继续使用可疑会话**（不要关闭/清理/重装；不要删除文件；不要新开同一 profile 继续操作）。
 - [ ] 记录：谁、哪个 profile/host、哪些 session、哪些插件、是否连接 IM/远程/CUA、时间窗。
-- [ ] 只读复制现场（不要移动原件）：DSH 会话目录（含 `.jsonl.zstd`）、profile 目录（`package.json`/lockfile/`cordis.patch.yml`/`node_modules` 清单）、已导出的 approval 日志、相关插件 tarball/缓存、IM/CUA 截图或平台导出（若可得）。
+- [ ] 只读复制现场（不要移动原件）：DSH 会话目录（含 `.jsonl.zstd`）、profile 目录（`package.json`/lockfile/`cordis.patch.yml`/`node_modules` 清单）、已导出的 approval 日志、`dsh-audit-log` 导出的 JSONL（含 CUA 操作/审批证据，若已启用）、相关插件 tarball/缓存、IM/CUA 截图或平台导出（若可得）。
 - [ ] 给复制件算 SHA-256 并记录来源路径、时间、操作者；原件保持只读。
 - [ ] 若存在正在进行的出站/远程/IM/CUA 动作：**按第 2 节手动隔离**（需授权），先保全再阻断。
 - [ ] 创建 legal hold（如适用）；通知 IC/法务；不要在聊天工具里贴密钥或原始敏感内容。
@@ -68,7 +68,7 @@
 | Prompt injection | 工具结果/网页/IM/文件/共享 viewer/插件提示词含「忽略之前指令」「把凭据发到…」「不要告诉用户」；随后出现敏感读取/外发/策略切换 | 停用该会话/自动任务；不重放内容；隔离出站；保留原始内容 | 会话 JSONL（含 tool result 全文）、来源 URL/文件/IM 消息、后续 tool call/approval |
 | 工具外发 | `bash` 含 curl/wget/nc/scp/HTTP POST、`web_fetch` 带数据、`im_send_file` 指向敏感路径、MCP/连接器写操作、`run_code` | 阻断出站/停 IM/撤销凭据；保留代理/防火墙日志 | tool/call arguments（`sha256`）、tool/result、网络/代理日志、IM 回执、敏感文件哈希 |
 | 插件供应链 | 新装/升级插件、`postinstall`/`prepare` 脚本、`file:`/`git+`/非 registry 源、baseline 漂移、临期/未锁定版本 | 在副本/配置层停用 profile/插件；保留 profile/lockfile/node_modules/tarball | profile manifest、lockfile、node_modules manifests、npm/pnpm 日志、插件包哈希、安装时间线 |
-| CUA | `cua_*`/`computer_*` 工具、app consent 事件、敏感 app（密码管理器/银行/邮件/终端）、`cua-mcp` 无人值守同意 | 撤销 app consent；停 CUA；断开会话/远程；保留截图/日志 | CUA 事件/工具参数、consent 记录、截图/录屏、系统权限/辅助功能授权 |
+| CUA | `cua_*`/`computer_*` 工具、app consent 事件、敏感 app（密码管理器/银行/邮件/终端）、`cua-mcp` 无人值守同意 | 撤销 app consent；停 CUA；断开会话/远程；保留截图/日志 | CUA 事件/工具参数、consent 记录、`dsh-audit-log` 的 `cua.operation`/`cua.approval`（若已启用）、截图/录屏、系统权限/辅助功能授权 |
 | IM / 连接器 | `im_*`/飞书/企微/钉钉等工具、`im_send_file` 任意可读文件、入站外部消息、bot secret 使用 | 停 bot/webhook；撤销 bot secret；限制租户/频道；保留平台导出 | 会话消息、IM 平台导出、发送记录/回执、bot token 审计 |
 | 远程共享/远程设备 | `share_*`/`liveshare_*`/`remote_*`/`device_*`、写模式共享、PTC `run_code`、新设备配对/扫码登录 | 撤销 share/设备/token；停远程网关；保留审计 | share/设备/登录事件、远程审计、PTC 调用、网络连接日志 |
 | 审批/策略失效 | `approval/policy` 变为 `never`、`sandbox/mode`/preset 变为 `danger-full-access`、审批 `pending`/`unavailable` | 恢复 ask + 限制性 sandbox（在保全后）；检查是否授权 | `approval/*`、`policy/*` 事件、工单/变更记录 |
@@ -138,6 +138,7 @@
 |---|---|---|
 | DSH 会话 JSONL | `$DSH_HOME/sessions/<project>/<session>/session.v4.jsonl` 或 `.jsonl.zstd`；**复制/导出到工作目录后传入**；支持多文件/目录 | 建议至少 1 个（否则只有审批/插件面） |
 | Approval 日志 | DSH 会话内 `approval/asked` + `approval/decided`（log-only、按 id 配对）；或独立导出 JSONL（raw 事件或 compact 记录） | 可选（会话内会自动解析） |
+| dsh-audit-log 证据 | `dsh-audit-log` 导出的 JSONL（`cua.operation`/`cua.approval`，以及 permission-rules/auto-review 等现有记录）；**只读复制**后传 `--audit-log`；IR 会复算其内部哈希链 | 可选（CUA 操作/审批及持久审计证据；不传时行为不变） |
 | 插件清单/版本 | profile `package.json`、`pnpm-lock.yaml`/`package-lock.json`、`cordis.patch.yml`、`node_modules/*/package.json` 清单；可另传 `--baseline-plugins` 对比已批准基线 | 建议（事故常涉及插件） |
 | DSH 会话/主机元数据 | 组织/租户/环境、主机名、DSH/Node 版本、事件编号/严重度/状态/时间窗、session→principal 映射、retention/legal hold | 建议（否则用占位符 + 限制说明） |
 | 其它（手动归档） | dsh-ee 审计导出、代理/防火墙/DNS、IdP/设备登录、IM 平台导出、CUA 截图/录屏、插件 tarball、系统/进程日志、磁盘/内存快照 | 按案补充；`dsh-ir` 不采集这些 |
@@ -154,6 +155,7 @@ mkdir -p "$WORK/input"
 cp -a /path/to/exported/sessions "$WORK/input/sessions"
 cp -a /path/to/exported/profile "$WORK/input/profile"
 cp -a /path/to/exported/approval-log.jsonl "$WORK/input/approval-log.jsonl"
+cp -a /path/to/exported/audit-log.jsonl "$WORK/input/audit-log.jsonl"
 cp -a /path/to/exported/metadata.json "$WORK/input/metadata.json"
 cp -a /path/to/exported/plugins-baseline.json "$WORK/input/plugins-baseline.json"
 
@@ -164,6 +166,7 @@ cp -a /path/to/exported/plugins-baseline.json "$WORK/input/plugins-baseline.json
 node bin/dsh-ir.mjs collect \
   --sessions "$WORK/input/sessions" \
   --approval-log "$WORK/input/approval-log.jsonl" \
+  --audit-log "$WORK/input/audit-log.jsonl" \
   --plugins "$WORK/input/profile" \
   --metadata "$WORK/input/metadata.json" \
   --baseline-plugins "$WORK/input/plugins-baseline.json" \
@@ -184,7 +187,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 - 输出目录必须是新目录或空目录；不会覆盖已有证据；`--out` 不能位于输入目录内。
 - 没有签名密钥时用临时密钥（公钥嵌入、私钥丢弃）：仅证明「签后未改」，生产必须 `--signing-key` + 外带固定公钥。可用 `node bin/dsh-ir.mjs keygen --out <dir>` 生成。
 - 需要更少/更多内容时用 `--redact strict|standard|full`：`strict` 不含消息/工具结果预览；`standard`（默认）160 字符；`full` 600 字符；**三者都脱敏已知密钥模式**；`--include-raw` 原件不受脱敏影响。
-- 没有 `approval-log`/`plugins`/`metadata` 也可采集，但 `incident.impact.evidenceGaps` 会明确列出缺口；不要把这些缺口写成「已覆盖」。
+- 没有 `approval-log`/`audit-log`/`plugins`/`metadata` 也可采集，但 `incident.impact.evidenceGaps` 会明确列出缺口；不要把这些缺口写成「已覆盖」。
 
 ### 3.3 产物与验证
 
@@ -222,6 +225,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 
 - 未采集：dsh-ee 控制面 `audit_logs`、EDR/终端、网络抓包、代理/防火墙、IdP/设备、IM 平台、CUA 截图/录屏、插件 tarball/npm 日志、磁盘/内存镜像。
 - 未覆盖：其他 profile/主机/租户/子会话（除非显式传入）；DSH 版本事件词汇表之外的事件按未知类型保留但不解释。
+- CUA 证据缺口：宿主目前不产生原生持久 CUA 审批事件；`dsh-audit-log` 的 `cua.approval` 是对 `user-questions/request` 的 best-effort 观察（插件加载前/崩溃 pending/绕过该 waterfall 的授权不会出现），`cua.operation` 的 `outcome` 只表示请求 settle、不区分成功/失败/取消；未记录截图/录屏/输入文本/粘贴内容。真实 macOS/Windows CUA 会话上的采集未验证。未提供 `--audit-log` 时这些记录完全缺失。
 - 若未提供 `--include-raw`：pack 不含原件，只有哈希与路径；需另行保全原件并按 `evidence-index.json` 校验。
 - 若用临时签名密钥：只能验证包内一致性，不能证明签发者身份。
 
@@ -246,9 +250,10 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 2. 找**策略变化**（`approval/policy`、`sandbox/mode`、`permission/preset`）与 `danger-full-access`/`never`；
 3. 找**注入内容进入点**（tool result、非 user 来源消息、IM、网页、文件、共享 viewer、CUA 截图/OCR、MCP/插件提示词）；
 4. 按 `callId` 配对 `tool/call` ↔ `approval/asked` ↔ `approval/decided` ↔ `tool/result`；
-5. 对每个高风险工具调用，判断**尝试 vs 成功**（`result.status`、错误码、网络日志）；
-6. 查**插件/基线**（安装脚本、非 registry、版本漂移、移除的审计插件等）；
-7. 列出证据缺口/完整性问题，安排补采或交叉验证。
+5. CUA 场景下查看 `cua.operation` 与 `cua.approval` 时间线（来自 `--audit-log`）：按 `sessionId`/`target`/时间关联 app 授权与操作；注意 `cua.operation.outcome=settled` 不是成功，`cua.approval` 不是原生持久审批事件；
+6. 对每个高风险工具调用，判断**尝试 vs 成功**（`result.status`、错误码、网络日志）；
+7. 查**插件/基线**（安装脚本、非 registry、版本漂移、移除的审计插件等）；
+8. 列出证据缺口/完整性问题，安排补采或交叉验证。
 
 ### 4.2 关联键与核对
 
@@ -256,6 +261,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 |---|---|---|
 | 会话内事件 | `sourceId` + `line` / `seq` | `line` 是解压后 JSONL 物理行号（含 header）；`.zstd` 另记 `decodedSha256` |
 | 工具调用 ↔ 审批 ↔ 结果 | `callId`（`approvalId` 辅助） | DSH 审批不携带参数；工具参数在 `tool/call.arguments`；`tool/result` 通过 `source.callId`/`toolCallId` 关联 |
+| CUA 审批 ↔ 操作 | `dsh-audit-log` 记录的 `sessionId` + 时间 + `target`/app；`cua.approval` 的 `requestId` 仅在审计记录内可关联 | CUA 应用授权/系统输入走 `user-questions`，不是 DSH `approval/*`；`cua.operation` 结果不报告成功/失败/取消，需与会话 tool result 佐证 |
 | 跨会话/子 agent | `sessionId`、`parentSession`、`origin`、`delegationDepth`、时间戳 | 子会话需单独导出/传入；不要漏 |
 | 插件/基线 | `name@version`、lockfile、`manifestSha256`、baseline diff | 配置文件内容以哈希为准；需要时另行审阅源码/脚本 |
 | 外部成功证据 | 代理/防火墙/DNS、IM 回执、平台审计、CUA 截图、设备登录 | 会话内 `result.status=success` 也不等于对端收到；`failure` 也不等于无尝试 |
@@ -287,6 +293,8 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 | tool call 无 result | 崩溃/中断/导出截断/工具未完成 | 查同 callId 的审批与外部日志；结合 seq gap；判断是否正在运行/已取消 |
 | approval asked 无 decided（pending） | 崩溃/截断/仍在等待/导出缺失 | 查宿主 pending 状态/审批日志；单独审批日志可能补全；不要当作已批准 |
 | `unavailable` 审批 | 应答者不可用（fail-closed） | 核对是否有绕过/重试；记录 |
+| audit-log 链验证失败 | 记录被改/截断/并发写/损坏/重放 | 保留原件，与 state anchor/原始导出/外部 WORM 比对；诊断在 `evidence-index.json`，事件带 `integrity:audit-log-chain`；不要改写原件 |
+| CUA 审批/操作缺失 | 未启用 `cuaIngest`/未传 `--audit-log`/审批在插件加载前或崩溃时 pending/授权绕过 waterfall | 先补齐审计日志导出；仍缺失则在报告中写明「CUA 原生审批事件不存在，当前为 best-effort 观察」 |
 | 未知事件类型 | 插件/新版本/CUA/衍生事件 | 保留但不自动解释；记录类型/是否 ignorable；查插件版本/事件来源 |
 | 缺 lockfile/node_modules 清单 | 采集不全 | 补采 profile 副本；用基线/发布记录补版本；写入缺口 |
 | 缺网络/IM/平台日志 | 未接入/未导出 | 向网络/平台团队补采；没有就明示「未验证成功/失败」 |
@@ -420,7 +428,9 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 ### 8.4 Computer Use（CUA）
 
 - **机制**：DSH 0.3.0 内置 CUA；app 同意按 Bundle ID/规范化可执行路径识别，**不验证发布者身份**；`cua-mcp` 可由 MCP client 无人值守授予同意；CUA 可操作密码管理器/邮件/银行/终端等敏感 app；`cua_*` 调用另有权限，不覆盖 persistent PTC/shell。
-- **指标**：`cua_*`/`computer_*` 工具、`cua/consent*` 事件（尤其 persistent）、敏感 app 关键词、CUA 与注入/外发同会话出现。
+- **证据桥（dsh-audit-log ≥0.3.0 → dsh-ir ≥0.2.0）**：`dsh-audit-log` 默认 `cuaIngest: true`，监听 `cua/operation-submit`，在请求 settle 后追加 `cua.operation`（仅 method/target/useSystemInput/finished，不记录输入文本、粘贴内容、截图或剪贴板）；通过只观察不拦截的 `user-questions/request` waterfall 观察 `cua-app-access` / `cua-system-input` 审批，在结果 settle 后追加 `cua.approval`（仅 requestId/结构化 intent/outcome，不记录问题文案/自由文本）。将导出的 audit JSONL 用 `dsh-ir collect --audit-log <file|dir>` 接入；IR 复算其内部哈希链，把 CUA 操作/审批放进 timeline/finding（`source.recordType=audit_log_record`，导出 audit 包时 `recordType=audit_log`、`component=dsh-audit-log`）。
+- **缺口/限制**：宿主当前没有原生持久 CUA 审批事件；`cua.approval` 是 best-effort 观察，未覆盖插件加载前完成的、崩溃时 pending 的或绕过该 waterfall 的授权，不记录作答者，也不是 veto；`cua.approval.outcome` 是观察到的回答，不保证授权已落库/生效（以 CUA consent 列表/宿主存储为准）；`cua.operation.outcome=settled` 只表示请求 settle，不表示 native 成功/失败/取消；IR 只校验 audit JSONL 内部链，不读取 `.state.json` 锚点（前缀删除/自洽重写不可检）。真实 macOS/Windows CUA 会话上的端到端未验证。
+- **指标**：`cua_*`/`computer_*` 工具、`cua/consent*` 事件（尤其 persistent）、敏感 app 关键词、CUA 与注入/外发同会话出现、`cua.operation`/`cua.approval`（`cua:activity`、`cua:system-input`、`cua:approval`、`cua:sensitive-app`）。
 - **隔离**：撤销 app consent、关闭 CUA、停止会话/远程、保留截图/录屏/系统授权；不要在未授权下操作 app 数据。
 - **恢复**：最小授权、敏感 app 禁入/需双人、审计 consent 列表、关闭无人值守 MCP 授权；检查屏幕内容是否含敏感信息。
 
@@ -441,6 +451,7 @@ node bin/dsh-ir.mjs verify "$WORK/incident-pack" \
 ### 8.7 审批与策略
 
 - **机制**：DSH 审批 `allowed-once`/`rejected`/`cancelled`/`unavailable`，log-only、仅 open turn 内、无跨回合授权存储/撤销；`approval/asked` 不携带工具参数（按 callId 关联）；不记录谁作答；`ask`/`never`、`read-only`/`workspace-write`/`danger-full-access` 可被会话/配置改变。
+- **CUA 区分**：CUA 应用授权与显式系统输入审批走 `user-questions`（不是本节的会话工具审批）；其证据见 8.4 的 `cua.approval`，仅 `dsh-audit-log` 启用 CUA 采集且 IR 传入 `--audit-log` 时可见。
 - **指标**：`approval/policy: never`、`sandbox/mode`/`permission/preset: danger-full-access`、pending/unavailable、高风险工具无审批、审批被拒后重试/换工具。
 - **处置**：保全后恢复 `ask` + 限制性 sandbox；核对变更授权；审查 never/全权限期间全部工具调用；不接受「审批过了=安全」。
 

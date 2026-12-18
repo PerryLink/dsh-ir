@@ -25,14 +25,14 @@ import { formatAuditVerifyReport, verifyAuditEvidencePack } from '../lib/verify-
 import { exportAuditEvidence } from '../lib/export-audit.mjs'
 import { generateSigningKeyPair } from '../lib/integrity.mjs'
 
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const PROJECT_ROOT = resolve(HERE, '..')
 
 const USAGE = `dsh-ir v${VERSION} — read-only DSH incident/forensics MVP (NOT a certification / NOT legal evidence)
 
 USAGE
-  dsh-ir collect --sessions <file|dir>... [--approval-log <file|dir>...] [--plugins <file|dir>...]
+  dsh-ir collect --sessions <file|dir>... [--approval-log <file|dir>...] [--audit-log <file|dir>...] [--plugins <file|dir>...]
                  [--metadata <json>] [--baseline-plugins <json|pack-dir>] --out <new-dir>
                  [--include-raw] [--redact strict|standard|full]
                  [--signing-key <pkcs8-pem>] [--key-id <id>] [--now <iso>]
@@ -54,6 +54,9 @@ INPUTS (all explicit; the tool never scans ~/.dsh or any default path)
   --sessions      DSH session JSONL (*.jsonl) or DSH zstd frame logs (*.jsonl.zstd); file or directory.
   --approval-log  Approval JSONL: raw DSH approval/asked + approval/decided events, or compact
                   records ({approvalId,toolName,callId,requestedAt,decidedAt,outcome,...}).
+  --audit-log     dsh-audit-log JSONL (hash-chained records, e.g. cua.operation / cua.approval
+                  / permission-rules / auto-review); file or directory. Re-verifies its internal
+                  hash chain and reports mismatches as diagnostics; never modifies the file.
   --plugins       DSH profile directory (package.json + optional lockfile/cordis patch/node_modules),
                   package.json, node_modules dir, or JSON list / npm ls --json output.
   --metadata      JSON: organization, host, incident identifiers, principals, retention/legal hold.
@@ -76,8 +79,9 @@ Run 'dsh-ir <command> --help' for command-specific help.
 const HELP = {
   collect: `dsh-ir collect — collect an incident pack
 
-Required: at least one of --sessions, --approval-log, --plugins; and --out.
+Required: at least one of --sessions, --approval-log, --audit-log, --plugins; and --out.
 Key options:
+  --audit-log <path>   dsh-audit-log JSONL file or directory (CUA operation/approval evidence).
   --include-raw        copy raw inputs byte-exact into evidence/snapshot/ (not redacted)
   --redact <mode>      strict (no excerpts) | standard (default) | full (longer excerpts, secrets still masked)
   --signing-key <pem>  PKCS8 Ed25519 private key; default = ephemeral key (public key embedded)
@@ -174,13 +178,14 @@ function cmdCollect(argv) {
   }
   const { flags } = parseArgv(argv)
   allowFlags(flags, [
-    'sessions', 'approval-log', 'approvals', 'plugins', 'metadata', 'baseline-plugins', 'out', 'include-raw',
+    'sessions', 'approval-log', 'approvals', 'audit-log', 'plugins', 'metadata', 'baseline-plugins', 'out', 'include-raw',
     'redact', 'signing-key', 'key-id', 'now', 'incident-id', 'title', 'severity', 'status', 'classification',
     'retention-days', 'operator', 'pack-id', 'allow-home-input', 'max-input-bytes', 'json', 'help', 'environment',
   ])
   if (flags.has('environment')) throw new IrError('--environment is set via metadata.incident.environment / metadata.environment', 'BAD_ARGS', 2)
   const sessions = flagAll(flags, 'sessions')
   const approvalLogs = [...flagAll(flags, 'approval-log'), ...flagAll(flags, 'approvals')]
+  const auditLogs = flagAll(flags, 'audit-log')
   const plugins = flagAll(flags, 'plugins')
   const out = requireFlag(flags, 'out')
   const severity = flagOne(flags, 'severity')
@@ -199,6 +204,7 @@ function cmdCollect(argv) {
   const result = collectIncident({
     sessions,
     approvalLogs,
+    auditLogs,
     plugins,
     metadata: flagOne(flags, 'metadata') ?? null,
     baseline: flagOne(flags, 'baseline-plugins') ?? null,

@@ -1,8 +1,8 @@
 {
   "name": "dsh-ir",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
-  "description": "DSH IR/forensics MVP: read-only incident collector (session JSONL, approval logs, plugin inventory, DSH metadata) producing a hash-chained, Ed25519-signed, verifiable incident pack + enterprise audit-evidence export + IR playbook. Synthetic data only; not a certification or legal evidence.",
+  "description": "DSH IR/forensics MVP: read-only incident collector (session JSONL, approval logs, dsh-audit-log CUA evidence, plugin inventory, DSH metadata) producing a hash-chained, Ed25519-signed, verifiable incident pack + enterprise audit-evidence export + IR playbook. Synthetic data only; not a certification or legal evidence.",
   "type": "module",
   "engines": {
     "node": ">=22.19"

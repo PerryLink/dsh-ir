@@ -96,7 +96,8 @@
             "plugin_profile_config",
             "plugin_list",
             "plugin_baseline",
-            "dsh_metadata"
+            "dsh_metadata",
+            "audit_log"
           ]
         },
         "inputPath": { "type": "string", "minLength": 1 },

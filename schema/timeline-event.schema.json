@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.invalid/schemas/dsh-ir-timeline-event-0.1.0.schema.json",
   "title": "DSH IR Timeline Event v0.1",
-  "description": "One normalized incident timeline event derived from a DSH session event, standalone approval-log record, or plugin inventory manifest. Event IDs use the same pattern as dsh-ee-audit-evidence events so the pack maps directly to the audit-evidence schema. Risk indicators are heuristic signals, not verdicts.",
+  "description": "One normalized incident timeline event derived from a DSH session event, standalone approval-log record, dsh-audit-log record, or plugin inventory manifest. Event IDs use the same pattern as dsh-ee-audit-evidence events so the pack maps directly to the audit-evidence schema. Risk indicators are heuristic signals, not verdicts.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -157,7 +157,7 @@
         "seq": { "type": ["integer", "null"], "minimum": 0 },
         "rawSha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
         "recordType": {
-          "enum": ["session_event", "approval_event", "plugin_manifest", "host_metadata"]
+          "enum": ["session_event", "approval_event", "plugin_manifest", "host_metadata", "audit_log_record"]
         }
       }
     },

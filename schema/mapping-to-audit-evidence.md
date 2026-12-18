@@ -6,7 +6,7 @@
 
 ## 1. 映射原则
 
-1. **不伪造来源**：incident 时间线事件来自 DSH 会话/审批/插件清单；导出时保留 `eventId`、`occurredAt`、原始 `recordId/sourceSeq`，不把启发式 finding 伪装成原始审计事件。
+1. **不伪造来源**：incident 时间线事件来自 DSH 会话/审批/插件清单，以及可选 `--audit-log` 提供的 dsh-audit-log 记录；导出时保留 `eventId`、`occurredAt`、原始 `recordId/sourceSeq`，不把启发式 finding 伪装成原始审计事件。
 2. **不把派生发现混入事件**：`prompt_injection`/`tool_exfiltration`/`plugin_supply_chain`/`cua`/`im`/`remote_sharing` 等 findings 与 `impact` 留在 incident pack（有签名）；`export-audit` 只导出源事件。理由：审计事件应可回溯到源记录；风险判定是分析结论，需人工签字。
 3. **脱敏一致**：`parameters.redacted` 恒为 `true`；保留 allowlist values 与 raw args 的 SHA-256；`result.summary` 丢弃（enterprise schema 无此字段）；密钥不进入 audit pack。
 4. **完整性同配方**：链/签名与 enterprise 完全一致：
@@ -75,10 +75,10 @@
 | `approval.reason` | incident `approval.reason`（截断 300；脱敏后） |
 | `resource` | `tool.callId` 存在 → `{type:"tool-call", id: callId}`；否则 `target` 存在 → `{type:"package"（插件事件）|"target", id: target}`；否则 `{type:"session", id: sessionId ?? eventId}` |
 | `source.system` | `"dsh-host"` |
-| `source.component` | `approval_event`：会话内 → `dsh-user-approval`；独立 approval 日志（无 sessions 路径）→ `dsh-approval-log`；`session_event` → `dsh-session`；`export_artifact` → `dsh-profile-manifest` |
+| `source.component` | `approval_event`：会话内 → `dsh-user-approval`；独立 approval 日志（无 sessions 路径）→ `dsh-approval-log`；`session_event` → `dsh-session`；`export_artifact` → `dsh-profile-manifest`；`audit_log` → `dsh-audit-log` |
 | `source.productVersion` | incident manifest `sources.dshVersion`（缺失=unknown） |
-| `source.recordType` | 映射：`session_event` → 若 `action.category=approval` 则 `approval_event` 否则 `session_event`；`approval_event` → `approval_event`；`plugin_manifest`/`host_metadata` → `export_artifact` |
-| `source.recordId` | `session_event`：`<sessionId>#seq:<seq>`；无 seq 时 `<sessionId/file>#line:<line>` 或 `#<eventId>`；`approval_event`：会话内 `<sessionId>#seq:<seq>`，独立记录若有 approvalId 则 `approval:<approvalId>`（或 `<sessionId>#approval:<id>`）；`export_artifact`：`artifact:<target 或 eventId>` |
+| `source.recordType` | 映射：`session_event` → 若 `action.category=approval` 则 `approval_event` 否则 `session_event`；`approval_event` → `approval_event`；`audit_log_record` → `audit_log`；`plugin_manifest`/`host_metadata` → `export_artifact` |
+| `source.recordId` | `session_event`：`<sessionId>#seq:<seq>`；无 seq 时 `<sessionId/file>#line:<line>` 或 `#<eventId>`；`approval_event`：会话内 `<sessionId>#seq:<seq>`，独立记录若有 approvalId 则 `approval:<approvalId>`（或 `<sessionId>#approval:<id>`）；`audit_log`：有 session + seq 时 `<sessionId>#seq:<seq>`，否则 `<sessionId/file>#line:<line>` 或 `#<eventId>`；`export_artifact`：`artifact:<target 或 eventId>` |
 | `source.sourceSeq` | 原 session seq（若存在）；独立审批日志的 seq 也保留 |
 | `source.collectedAt` | incident `recordedAt`（采集时间） |
 | `retention` | 每事件 `{class:"audit-evidence", retainUntil:<包级 retainUntil>, legalHold:<incident legalHold>}` |
@@ -97,6 +97,9 @@
 | `permission/preset` / `sandbox/mode` / `approval/policy` | `configuration/policy.*` | `configuration`，值在 `parameters.values`，`target` 在 `action` 可读 |
 | `user/message` / `assistant/message` | `model_access/message.user` / `.assistant` | `model_access`，`tool=null`，预览脱敏/截断 |
 | `cua/*`（未知/插件事件） | `configuration/cua.*` 或 generic | `configuration`/`other`，`tool=null`，原始 data 摘要 |
+| dsh-audit-log `cua.operation` | `tool_execution/cua.operation`，`source.recordType=audit_log_record`，`tool.kind=cua` | `audit_log`，`component=dsh-audit-log`，result.status=unknown（settle 不代表成功），参数含 method/app/windowId/useSystemInput |
+| dsh-audit-log `cua.approval` | `approval/cua.approval`，`source.recordType=audit_log_record` | `audit_log`，`component=dsh-audit-log`，approval.required=true/decision 映射，参数含 requestId/questionId/subject/remember/outcome（无自由文本） |
+| dsh-audit-log 其它记录（permission-rules/auto-review/custom） | `authorization/*`、`approval/*` 或 `audit.<type>` | `audit_log`，`component=dsh-audit-log`，parameters 含脱敏 evidence/detailHash |
 | 独立 approval（raw 或 compact） | `approval/approval.requested`（+`decided`） | `approval_event`，`source.component=dsh-approval-log`（compact 无 seq 时）或 `dsh-user-approval` |
 | profile / `node_modules` manifests | `plugin_distribution/plugin.profile` / `plugin.observed` / `plugin.removed` | `plugin_distribution`，`source.recordType=export_artifact`，`resource.type=package`，参数含 manifest 哈希/脚本/flag |
 | 未识别插件事件 | `other/event.<type>` | `other/event.<type>`，`tool=null` |

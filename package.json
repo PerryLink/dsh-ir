@@ -1,6 +1,6 @@
 {
   "name": "dsh-ir",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "description": "DSH IR/forensics MVP: read-only collector (sessions, approvals, audit logs, plugins) producing hash-chained, Ed25519-signed incident & audit packs + IR playbook. Synthetic data only; not a certification or legal evidence.",
   "type": "module",

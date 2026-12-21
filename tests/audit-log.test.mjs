@@ -143,7 +143,7 @@ test('collect --audit-log puts CUA operations and approvals on the timeline and 
   assert.match(res.stdout, /dsh-ir collect OK/)
 
   const manifest = readJson(join(out, 'manifest.json'))
-  assert.equal(manifest.generator.version, '0.2.0')
+  assert.equal(manifest.generator.version, '0.2.1')
   assert.equal(manifest.timeline.eventCount, 4)
   assert.match(manifest.generator.tool, /collect/)
   const gates = manifest.incident.impact.evidenceGaps.join('\n')

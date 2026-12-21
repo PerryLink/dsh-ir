@@ -1,10 +1,10 @@
 # dsh-ir — DSH 企业 Agent 事故响应与只读取证 MVP
 
-> **发布状态（2026-12-15）**：GitHub https://github.com/PerryLink/dsh-ir 已发布；npm https://www.npmjs.com/package/dsh-ir 尚未发布（当前 NPM_TOKEN 无效；首版需有效 token 或网页手动发布，OIDC 需包已存在）。
+> **发布状态（2026-12-21）**：GitHub https://github.com/PerryLink/dsh-ir 已发布；npm https://www.npmjs.com/package/dsh-ir 已发布（2026-12-21 bootstrap）。
 
 
-> **状态（2026-12-15）**：本地 MVP，**未发布、未 push**；GitHub/npm 均未发布。示例全为合成数据。
-> **版本**：0.2.0（2026-12-18）：新增可选 `--audit-log`，只读接入 `dsh-audit-log` 的 CUA 操作/审批证据。
+> **状态（2026-12-21）**：GitHub 与 npm 已发布（0.2.1）。示例全为合成数据。
+> **版本**：0.2.1（2026-12-21）：基于 0.2.0，同步最新仓库状态与 DSH 0.3.0-rc.4 对齐。
 > **基线**：DSH `0.3.0-rc.3`（2026-12-17，本机 checkout `d87fa15ef2`；事件词汇/格式对照与合成样本）；Node `24.22.3` 实测（要求 `>=22.19`，`.jsonl.zstd` 依赖 Node 内置 zstd）；零 npm 依赖。
 > **一句话**：把 DSH 事故现场（**会话 JSONL/.zstd + approval 日志 + dsh-audit-log CUA 证据 + 插件清单/版本 + 元数据**）只读采集为**可验证 incident pack**（时间线 + 证据索引 + SHA-256 清单 + 哈希链 + Ed25519），配套 **Agent 专项 IR Playbook**，并可**映射/导出到企业审计证据 schema**。
 > **边界（重要）**：本仓是**事故响应支持工具/模板**，**非认证、非法证**（not a certification, not legal evidence；不是等保/ISO/SOC 2 结论、不是审计意见/实验室报告）；**不自动删除、不自动封禁、不自动隔离**；不接真实生产环境、**不碰真实 `~/.dsh`**（示例/测试全在合成样本与 `mktemp` 临时目录）；**不发布/不 push**。

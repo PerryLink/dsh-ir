@@ -5,7 +5,7 @@
   "generatedAt": "2026-12-15T10:05:00.000Z",
   "generator": {
     "name": "dsh-ir",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "runId": "ip_20261215_sir_lab_001",
     "operator": "lab-responder",
     "tool": "bin/dsh-ir.mjs export-audit"
@@ -98,10 +98,10 @@
     "signature": {
       "alg": "Ed25519",
       "keyId": "ephemeral-20261215",
-      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEASTwmjhZ5iFLoLV3k42VjDIaT6V4xUWCdZAb/LcVgwxc=\n-----END PUBLIC KEY-----\n",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjyEq01jwqPWwxgG4M4WGb3tMUNfkDR2p8qOhd4Z2nwc=\n-----END PUBLIC KEY-----\n",
       "signedAt": "2026-12-15T10:05:00.000Z",
       "payload": "canonicalJson(pack without integrity.signature.value)",
-      "value": "yY/vNvFm0/PIOSBaJqZ99e/ujulgNKE85gGEnG8mGvefyvWO+yB72cqAQC7tkul7u96SMkaLmpEQRidnBvGqDQ=="
+      "value": "l7jv3PAvheGMHje6yKnBy/QW3ul7GMi6EPVcaA4YAzZL2mF/HNXHKvtOdaL7XC2XizMMt4QRdwWqE6P980mjBQ=="
     },
     "verification": {
       "command": "node ../enterprise/scripts/verify-pack.mjs manifest.json  # or: node bin/dsh-ir.mjs verify-audit <audit-dir>",

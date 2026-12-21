@@ -177,7 +177,7 @@ test('package metadata, CLI help/version/exit codes, and example verification', 
   assert.equal(pkg.name, 'dsh-ir')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.license, 'Apache-2.0')
-  assert.ok(pkg.engines.node.includes('22.19'))
+  assert.ok(pkg.engines.node.includes('24.9'))
   assert.deepEqual(pkg.dependencies ?? {}, {})
   assert.equal(pkg.bin['dsh-ir'], 'bin/dsh-ir.mjs')
   assert.match(pkg.scripts.test, /node --test/)

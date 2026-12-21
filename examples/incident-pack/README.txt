@@ -58,9 +58,9 @@ IMPORTANT CAVEATS
   - RAW SNAPSHOTS INCLUDED: evidence/snapshot/** contains byte-exact copies of the supplied inputs and is NOT redacted. The pack must be handled as confidential/restricted; secrets present in the inputs remain in those files.
   - SIGNING KEY: if an ephemeral key was used, the public key is embedded and only proves the pack was not changed after signing; production verifiers must pin the public key out of band and protect the private key (HSM/offline custody).
   - CLOCK TRUST: timestamps come from source logs (epoch ms) and the collector clock; clock skew/NTP issues are not detected or corrected. Cross-source correlation relies on timestamps and identifiers.
-  - SCOPE EXCLUSIONS: no memory, disk image, network capture, EDR, dsh-ee control-plane audit export, or host registry/service state is collected. DSH version compatibility of parsed events is based on 0.3.0-rc.2 known event vocabulary; other versions may add events.
+  - SCOPE EXCLUSIONS: no memory, disk image, network capture, EDR, dsh-ee control-plane audit export, or host registry/service state is collected. DSH version compatibility of parsed events is based on 0.3.0-rc.3 known event vocabulary; other versions may add events.
   - NO AUTOMATED CONTAINMENT: the tool never deletes, quarantines, disables, or bans anything. All containment/recovery actions in PLAYBOOK.md are advisory and require human authorisation.
-  - COLLECTOR: dsh-ir v0.1.0 ran at 2026-12-15T10:00:00.000Z; redaction profile=standard; dshVersion=0.3.0-rc.2; sessions=2; approvalLogs=1; pluginInputs=1.
+  - COLLECTOR: dsh-ir v0.2.0 ran at 2026-12-15T10:00:00.000Z; redaction profile=standard; dshVersion=0.3.0-rc.2; sessions=2; approvalLogs=1; pluginInputs=1.
   - EPHEMERAL SIGNING KEY: this pack was signed with a freshly generated ephemeral Ed25519 key whose private key was discarded.
 
 Files in pack: 17

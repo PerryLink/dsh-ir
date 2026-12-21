@@ -5,7 +5,7 @@
   "generatedAt": "2026-12-15T10:00:00.000Z",
   "generator": {
     "name": "dsh-ir",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "runId": "ip_20261215_sir_lab_001",
     "operator": "lab-responder",
     "tool": "bin/dsh-ir.mjs collect"
@@ -630,7 +630,7 @@
     "inputCount": 12,
     "rawIncluded": true,
     "evidenceIndex": "evidence-index.json",
-    "evidenceIndexSha256": "c3b5dd7e06b4451f830dab6e5614734407684a21465cc22ac79235bdd552deb9",
+    "evidenceIndexSha256": "975dbe62be135a8bbd6239105af5c70b61b2328b326f48e828a78ea4bfff371a",
     "dshVersion": "0.3.0-rc.2"
   },
   "timeline": {
@@ -661,13 +661,13 @@
     {
       "path": "evidence-index.json",
       "role": "evidence_index",
-      "sha256": "c3b5dd7e06b4451f830dab6e5614734407684a21465cc22ac79235bdd552deb9",
+      "sha256": "975dbe62be135a8bbd6239105af5c70b61b2328b326f48e828a78ea4bfff371a",
       "bytes": 24930
     },
     {
       "path": "README.txt",
       "role": "readme",
-      "sha256": "33d63810dae2d8ad06c736fd15863a9951bd55639b9aa2190d1a4839a0ca04c3",
+      "sha256": "23223b7b06b01e50fa23cbf13f07df193a613bed31a0e5f694a3cea98261fd9f",
       "bytes": 6704
     },
     {
@@ -756,10 +756,10 @@
     "signature": {
       "alg": "Ed25519",
       "keyId": "ephemeral-20261215",
-      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAeREqgl9+tozzgrKvVUTV+6vWHlLEw6LSeJ9l3NW/7LM=\n-----END PUBLIC KEY-----\n",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjLS8FUkbtArpXaf7tO2/B+UlgWE34YhZydbTYVwWqFQ=\n-----END PUBLIC KEY-----\n",
       "signedAt": "2026-12-15T10:00:00.000Z",
       "payload": "canonicalJson(pack without integrity.signature.value)",
-      "value": "Dxf78rT02/3VEx5/qPMeFlxKmSmWD0mTYS2dlN64sL05xFcNRvfk4Mm5M+ORV6ZKAcGfdfuIL31sSq5C/iOSAw=="
+      "value": "XkQj7KkfPG05cB0144qZup4B27/qzFf9MEEvfrPGnWpvPr/tOP8hpcY1rYBzIvr1Oz5koS3dAEqAh9PHzLwHBQ=="
     },
     "verification": {
       "command": "node bin/dsh-ir.mjs verify <pack-dir>",
@@ -777,9 +777,9 @@
     "RAW SNAPSHOTS INCLUDED: evidence/snapshot/** contains byte-exact copies of the supplied inputs and is NOT redacted. The pack must be handled as confidential/restricted; secrets present in the inputs remain in those files.",
     "SIGNING KEY: if an ephemeral key was used, the public key is embedded and only proves the pack was not changed after signing; production verifiers must pin the public key out of band and protect the private key (HSM/offline custody).",
     "CLOCK TRUST: timestamps come from source logs (epoch ms) and the collector clock; clock skew/NTP issues are not detected or corrected. Cross-source correlation relies on timestamps and identifiers.",
-    "SCOPE EXCLUSIONS: no memory, disk image, network capture, EDR, dsh-ee control-plane audit export, or host registry/service state is collected. DSH version compatibility of parsed events is based on 0.3.0-rc.2 known event vocabulary; other versions may add events.",
+    "SCOPE EXCLUSIONS: no memory, disk image, network capture, EDR, dsh-ee control-plane audit export, or host registry/service state is collected. DSH version compatibility of parsed events is based on 0.3.0-rc.3 known event vocabulary; other versions may add events.",
     "NO AUTOMATED CONTAINMENT: the tool never deletes, quarantines, disables, or bans anything. All containment/recovery actions in PLAYBOOK.md are advisory and require human authorisation.",
-    "COLLECTOR: dsh-ir v0.1.0 ran at 2026-12-15T10:00:00.000Z; redaction profile=standard; dshVersion=0.3.0-rc.2; sessions=2; approvalLogs=1; pluginInputs=1.",
+    "COLLECTOR: dsh-ir v0.2.0 ran at 2026-12-15T10:00:00.000Z; redaction profile=standard; dshVersion=0.3.0-rc.2; sessions=2; approvalLogs=1; pluginInputs=1.",
     "EPHEMERAL SIGNING KEY: this pack was signed with a freshly generated ephemeral Ed25519 key whose private key was discarded."
   ]
 }

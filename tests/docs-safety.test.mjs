@@ -190,7 +190,7 @@ test('package metadata, CLI help/version/exit codes, and example verification', 
   assert.match(help.stdout, /never scans/)
   const version = runCli(['--version'])
   assert.equal(version.status, 0)
-  assert.equal(version.stdout.trim(), 'dsh-ir 0.2.1')
+  assert.equal(version.stdout.trim(), 'dsh-ir 0.2.2')
   const unknown = runCli(['frobnicate'])
   assert.equal(unknown.status, 2)
   assert.match(unknown.stderr, /BAD_ARGS|unknown command/)

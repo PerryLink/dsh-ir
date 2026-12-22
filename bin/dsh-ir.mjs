@@ -25,7 +25,7 @@ import { formatAuditVerifyReport, verifyAuditEvidencePack } from '../lib/verify-
 import { exportAuditEvidence } from '../lib/export-audit.mjs'
 import { generateSigningKeyPair } from '../lib/integrity.mjs'
 
-const VERSION = '0.2.1'
+const VERSION = '0.2.2'
 const HERE = fileURLToPath(new URL('.', import.meta.url))
 const PROJECT_ROOT = resolve(HERE, '..')
 

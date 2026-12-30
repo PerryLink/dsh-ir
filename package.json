@@ -5,7 +5,7 @@
   "description": "DSH IR/forensics MVP: read-only collector (sessions, approvals, audit logs, plugins) producing hash-chained, Ed25519-signed incident & audit packs + IR playbook. Synthetic data only; not a certification or legal evidence.",
   "type": "module",
   "engines": {
-    "node": ">=24.9.0 <25"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",

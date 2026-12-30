@@ -403,7 +403,7 @@ write('metadata.json', JSON.stringify({
     detectedAt: '2026-12-10T09:50:00Z',
     reportedBy: 'analyst01',
     ticket: 'IR-LAB-001',
-    description: 'Synthetic incident for the dsh-ir MVP. A vendor onboarding page contained hidden instructions that steered the web session toward ~/.dsh/credentials and a POST to evil.example; the sandbox was then switched to danger-full-access with approvals set to never. A second ops session processed an IM message and attempted CUA/IM/remote sharing. All names, domains and credentials are fictional; vendor.example, evil.example, share.example and example.invalid are reserved example domains.',
+    description: 'Synthetic incident for the dsh-ir MVP. A vendor onboarding page contained hidden instructions that steered the web session toward ~/.dsh/credentials and a POST to evil.example; the sandbox was…',
     legalHold: true,
     retentionDays: 1095,
   },
